@@ -91,8 +91,20 @@ export default function AdminSettingsPage() {
           ]}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input label="Title (EN)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
-          <Input label="Title (RU)" value={titleRu} onChange={(e) => setTitleRu(e.target.value)} />
+          <Input
+            label="Title (EN)"
+            value={titleEn}
+            onChange={(e) => setTitleEn(e.target.value)}
+            translateDirection="EN_TO_RU"
+            onTranslated={(ru) => setTitleRu(ru)}
+          />
+          <Input
+            label="Title (RU)"
+            value={titleRu}
+            onChange={(e) => setTitleRu(e.target.value)}
+            translateDirection="RU_TO_EN"
+            onTranslated={(en) => setTitleEn(en)}
+          />
         </div>
         <textarea
           rows={4}
