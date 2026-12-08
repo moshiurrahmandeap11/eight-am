@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -42,6 +42,7 @@ interface CommentBranchProps {
   node: CommentNode;
   depth: number;
   articleId: string;
+  highlightedCommentId: string | null;
   onReplySubmit: (parentId: string, text: string) => Promise<void>;
   onReportClick: (commentId: string) => void;
   onRefresh: () => void;
@@ -51,6 +52,7 @@ function CommentBranch({
   node,
   depth,
   articleId,
+  highlightedCommentId,
   onReplySubmit,
   onReportClick,
   onRefresh,
@@ -126,7 +128,13 @@ function CommentBranch({
       id={`comment-${node.id}`}
       className="relative"
     >
-      <div className="border border-[var(--border-color)] bg-[var(--bg-primary)] p-3 sm:p-4">
+      <div
+        className={`border p-3 sm:p-4 transition-colors duration-500 ${
+          highlightedCommentId === node.id
+            ? "border-[#14232D] dark:border-[#CFFF04] ring-2 ring-[#CFFF04] bg-[#CFFF04]/10"
+            : "border-[var(--border-color)] bg-[var(--bg-primary)]"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[var(--text-primary)]">{node.user.displayName}</span>
@@ -255,6 +263,7 @@ function CommentBranch({
               node={child}
               depth={depth + 1}
               articleId={articleId}
+              highlightedCommentId={highlightedCommentId}
               onReplySubmit={onReplySubmit}
               onReportClick={onReportClick}
               onRefresh={onRefresh}
@@ -281,11 +290,28 @@ export function CommentTree({
   const [reportTargetId, setReportTargetId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("SPAM");
   const [reportDetails, setReportDetails] = useState("");
+  const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["comments", articleId, sort],
     queryFn: () => communityService.getComments(articleId, sort),
   });
+
+  useEffect(() => {
+    if (!data?.items?.length || typeof window === "undefined") return;
+    const hash = window.location.hash;
+    if (!hash.startsWith("#comment-")) return;
+    const targetId = hash.slice("#comment-".length);
+    const timer = setTimeout(() => {
+      const el = document.getElementById(`comment-${targetId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        setHighlightedCommentId(targetId);
+        setTimeout(() => setHighlightedCommentId(null), 2500);
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [data?.items]);
 
   const tree = useMemo(() => buildCommentTree(data?.items || []), [data?.items]);
 
@@ -296,11 +322,42 @@ export function CommentTree({
   const postMutation = useMutation({
     mutationFn: (payload: { parentCommentId?: string | null; body: string }) =>
       communityService.postComment({ articleId, ...payload }),
-    onSuccess: () => {
-      setRootComment("");
+    onMutate: async (payload) => {
+      if (!payload.parentCommentId) setRootComment("");
+      await queryClient.cancelQueries({ queryKey: ["comments", articleId, sort] });
+      const prev = queryClient.getQueryData<any>(["comments", articleId, sort]);
+      if (user) {
+        const optimisticItem: CommentItem = {
+          id: `temp-${Date.now()}`,
+          articleId,
+          userId: user.id,
+          parentCommentId: payload.parentCommentId ?? null,
+          body: payload.body,
+          status: "VISIBLE",
+          isEdited: false,
+          createdAt: new Date().toISOString(),
+          likeCount: 0,
+          user: {
+            id: user.id,
+            displayName: user.displayName,
+            isVerifiedContributor: user.isVerifiedContributor,
+          },
+        };
+        queryClient.setQueryData(["comments", articleId, sort], (old: any) =>
+          old ? { ...old, items: [optimisticItem, ...(old.items || [])] } : old
+        );
+      }
+      return { prev };
+    },
+    onError: (err, _vars, ctx) => {
+      if (ctx?.prev) {
+        queryClient.setQueryData(["comments", articleId, sort], ctx.prev);
+      }
+      toast.error(getApiErrorMessage(err));
+    },
+    onSettled: () => {
       refreshComments();
     },
-    onError: (err) => toast.error(getApiErrorMessage(err)),
   });
 
   const handleReportSubmit = async () => {
@@ -381,6 +438,7 @@ export function CommentTree({
               node={node}
               depth={0}
               articleId={articleId}
+              highlightedCommentId={highlightedCommentId}
               onReplySubmit={async (parentCommentId, body) => {
                 await postMutation.mutateAsync({ parentCommentId, body });
               }}
