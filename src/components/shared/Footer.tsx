@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Container } from "@/components/ui/Container";
+
+const POLICY_LINKS = [
+  { slug: "about", key: "about" },
+  { slug: "contact", key: "contact" },
+  { slug: "editorial-policy", key: "editorialPolicy" },
+  { slug: "corrections", key: "corrections" },
+  { slug: "privacy", key: "privacy" },
+  { slug: "terms", key: "terms" },
+  { slug: "comment-policy", key: "commentPolicy" },
+] as const;
+
+export function Footer() {
+  const t = useTranslations("footer");
+  const brand = useTranslations("brand");
+  const locale = useLocale();
+
+  return (
+    <footer className="mt-16 border-t border-[var(--border-color)] bg-[#14232D] text-white">
+      <Container className="py-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-editorial text-xl font-black tracking-tight">{brand("name")}</p>
+            <p className="mt-1 text-xs text-zinc-300">{brand("tagline")}</p>
+          </div>
+          <nav aria-label="Footer policies" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-300">
+            {POLICY_LINKS.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/${locale}/policies/${item.slug}`}
+                className="hover:text-[#CFFF04] transition-colors"
+              >
+                {t(item.key)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="mt-8 border-t border-white/15 pt-6 text-xs text-zinc-400">
+          © {new Date().getFullYear()} {t("copyright")}
+        </div>
+      </Container>
+    </footer>
+  );
+}
