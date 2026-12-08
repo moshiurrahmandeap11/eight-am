@@ -1,0 +1,115 @@
+import { axiosInstance } from "@/lib/axios";
+import { ApiResponse, Article } from "@/types";
+
+export const articleService = {
+  searchPublic: async (params: Record<string, string | number | undefined>) => {
+    const { data } = await axiosInstance.get<ApiResponse<Article[]>>("/articles/public", {
+      params,
+    });
+    return data;
+  },
+
+  getPublicBySlug: async (slug: string) => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{
+        article?: Article;
+        visibleCommentCount?: number;
+        reactionCount?: number;
+        relatedStories?: Article[];
+        redirectToSlug?: string;
+      }>
+    >(`/articles/public/${slug}`);
+    return data.data;
+  },
+
+  getAuthorPortfolio: async (userId: string) => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{ author: Article["primaryAuthor"]; articles: Article[] }>
+    >(`/articles/author/${userId}`);
+    return data.data;
+  },
+
+  getMyArticles: async () => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{ articles: Article[]; statusCounts: { status: string; _count: { status: number } }[] }>
+    >("/articles/my-articles");
+    return data.data;
+  },
+
+  createDraft: async (payload: Record<string, unknown>) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>("/articles", payload);
+    return data.data;
+  },
+
+  updateArticle: async (id: string, payload: Record<string, unknown>) => {
+    const { data } = await axiosInstance.patch<ApiResponse<Article>>(`/articles/${id}`, payload);
+    return data.data;
+  },
+
+  submitArticle: async (id: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/submit`);
+    return data.data;
+  },
+
+  getQueue: async (params?: Record<string, string | number | undefined>) => {
+    const { data } = await axiosInstance.get<ApiResponse<Article[]>>("/articles/queue", {
+      params,
+    });
+    return data;
+  },
+
+  getPreview: async (id: string) => {
+    const { data } = await axiosInstance.get<ApiResponse<Article>>(`/articles/${id}/preview`);
+    return data.data;
+  },
+
+  reviewArticle: async (
+    id: string,
+    payload: { decision: "IN_REVIEW" | "REVISION_REQUESTED" | "REJECTED"; feedbackNote?: string }
+  ) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(
+      `/articles/${id}/review`,
+      payload
+    );
+    return data.data;
+  },
+
+  approveArticle: async (id: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/approve`);
+    return data.data;
+  },
+
+  publishArticle: async (id: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/publish`);
+    return data.data;
+  },
+
+  scheduleArticle: async (
+    id: string,
+    payload: { scheduledAt: string; scheduledUnpublishAt?: string | null }
+  ) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(
+      `/articles/${id}/schedule`,
+      payload
+    );
+    return data.data;
+  },
+
+  unpublishArticle: async (id: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/unpublish`);
+    return data.data;
+  },
+
+  archiveArticle: async (id: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/archive`);
+    return data.data;
+  },
+
+  publishCorrection: async (id: string, payload: Record<string, unknown>) => {
+    const { data } = await axiosInstance.post<ApiResponse<unknown>>(
+      `/articles/${id}/correction`,
+      payload
+    );
+    return data.data;
+  },
+};
