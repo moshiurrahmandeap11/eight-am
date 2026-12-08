@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -40,6 +41,49 @@ export default function WriteArticlePage() {
   const [ruSources, setRuSources] = useState("");
 
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
+
+  const handleAutoTranslate = async () => {
+    const fromLocale = langTab === "EN" ? "EN" : "RU";
+    const toLocale = fromLocale === "EN" ? "RU" : "EN";
+    const headline = fromLocale === "EN" ? enHeadline : ruHeadline;
+    const standfirst = fromLocale === "EN" ? enStandfirst : ruStandfirst;
+    const bodyHtml = fromLocale === "EN" ? enBody : ruBody;
+    const sourcesNotes = fromLocale === "EN" ? enSources : ruSources;
+
+    if (!headline.trim() || !standfirst.trim() || !bodyHtml.trim()) {
+      return toast.error(`Fill ${fromLocale} headline, standfirst, and body first`);
+    }
+
+    setTranslating(true);
+    try {
+      const res = await articleService.translateContent({
+        fromLocale,
+        toLocale,
+        headline,
+        standfirst,
+        bodyHtml,
+        sourcesNotes: sourcesNotes || null,
+      });
+      if (toLocale === "RU") {
+        setRuHeadline(res.headline);
+        setRuStandfirst(res.standfirst);
+        setRuBody(res.bodyHtml);
+        setRuSources(res.sourcesNotes || "");
+      } else {
+        setEnHeadline(res.headline);
+        setEnStandfirst(res.standfirst);
+        setEnBody(res.bodyHtml);
+        setEnSources(res.sourcesNotes || "");
+      }
+      setLangTab(toLocale);
+      toast.success(`Translated to ${toLocale}`);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories", "public", "all"],
@@ -104,15 +148,26 @@ export default function WriteArticlePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] pb-4">
         <h1 className="font-editorial text-2xl font-bold">Write Bilingual Article</h1>
-        <Tabs
-          layoutId="editorLangTab"
-          activeTab={langTab}
-          onChange={setLangTab}
-          tabs={[
-            { id: "EN", label: "English (EN)" },
-            { id: "RU", label: "Russian (RU)" },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            isLoading={translating}
+            onClick={handleAutoTranslate}
+          >
+            {langTab === "EN" ? "Auto-Translate EN -> RU" : "Auto-Translate RU -> EN"}
+          </Button>
+          <Tabs
+            layoutId="editorLangTab"
+            activeTab={langTab}
+            onChange={setLangTab}
+            tabs={[
+              { id: "EN", label: "English (EN)" },
+              { id: "RU", label: "Russian (RU)" },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -125,6 +180,14 @@ export default function WriteArticlePage() {
             label: pickLocalizedName(c, locale),
             value: c.id,
           }))}
+          footerAction={
+            <Link
+              href={`/${locale}/dashboard/admin/categories`}
+              className="flex w-full items-center justify-center bg-[#14232D] px-3 py-1.5 text-xs font-semibold text-[#CFFF04] hover:brightness-95 transition-all"
+            >
+              + Add Category
+            </Link>
+          }
         />
 
         <div className="flex flex-col gap-1.5">
@@ -143,28 +206,28 @@ export default function WriteArticlePage() {
       </div>
 
       {langTab === "EN" ? (
-        <div className="space-y-4">
+        <div key="EN" className="space-y-4">
           <Input label="Headline (EN) *" value={enHeadline} onChange={(e) => setEnHeadline(e.target.value)} />
           <Input label="Standfirst / Summary (EN) *" value={enStandfirst} onChange={(e) => setEnStandfirst(e.target.value)} />
           <div>
             <label className="mb-1.5 block text-xs sm:text-sm font-medium">Article Body (EN) *</label>
-            <RichTextEditor value={enBody} onChange={setEnBody} placeholder="Write the English story..." />
+            <RichTextEditor key="quill-en" value={enBody} onChange={setEnBody} placeholder="Write the English story..." />
           </div>
           <Input label="Sources & References (EN)" value={enSources} onChange={(e) => setEnSources(e.target.value)} />
         </div>
       ) : (
-        <div className="space-y-4">
+        <div key="RU" className="space-y-4">
           <Input label="Заголовок (RU) *" value={ruHeadline} onChange={(e) => setRuHeadline(e.target.value)} />
           <Input label="Лид / Краткое описание (RU) *" value={ruStandfirst} onChange={(e) => setRuStandfirst(e.target.value)} />
           <div>
             <label className="mb-1.5 block text-xs sm:text-sm font-medium">Текст статьи (RU) *</label>
-            <RichTextEditor value={ruBody} onChange={setRuBody} placeholder="Напишите статью на русском..." />
+            <RichTextEditor key="quill-ru" value={ruBody} onChange={setRuBody} placeholder="Напишите статью на русском..." />
           </div>
           <Input label="Источники (RU)" value={ruSources} onChange={(e) => setRuSources(e.target.value)} />
         </div>
       )}
 
-      <div className="space-y-3 border-t border-[var(--border-color)] pt-4">
+      <div className="flex flex-col gap-3 border-t border-[var(--border-color)] pt-4">
         <Checkbox
           label="Mark as Photo Story"
           checked={isPhotoStory}
