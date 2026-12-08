@@ -1,0 +1,75 @@
+{
+  "brand": {
+    "name": "8AM NEWS",
+    "tagline": "Мир глазами студенческой журналистики."
+  },
+  "nav": {
+    "home": "Главная",
+    "latest": "Последние",
+    "search": "Поиск",
+    "signIn": "Войти",
+    "dashboard": "Кабинет",
+    "newsroom": "Редакция",
+    "admin": "Админ",
+    "signOut": "Выйти"
+  },
+  "home": {
+    "breaking": "СРОЧНО",
+    "leadStory": "Главная новость",
+    "topStories": "Главные темы",
+    "editorsPicks": "Выбор редакции",
+    "mostRead": "Самое читаемое (7 дней)",
+    "photoStories": "Фотоистории",
+    "latestNews": "Последние новости",
+    "loadMore": "Загрузить ещё",
+    "noStories": "Опубликованных материалов пока нет."
+  },
+  "article": {
+    "published": "Опубликовано",
+    "updated": "Обновлено",
+    "minRead": "мин чтения (оценка)",
+    "sources": "Источники и ссылки",
+    "correction": "Примечание об исправлении",
+    "relatedStories": "Похожие материалы",
+    "verifiedContributor": "Проверенный автор",
+    "comments": "Комментарии",
+    "sortNewest": "Сначала новые",
+    "sortMostLiked": "Популярные",
+    "writeComment": "Написать комментарий...",
+    "reply": "Ответить",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "report": "Пожаловаться",
+    "post": "Отправить",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "edited": "Изменено",
+    "signInToComment": "Войдите, чтобы комментировать или сохранять статьи.",
+    "commentsClosed": "Комментарии к этой статье закрыты."
+  },
+  "auth": {
+    "loginTitle": "Вход в 8AM NEWS",
+    "registerTitle": "Регистрация в 8AM NEWS",
+    "email": "Электронная почта",
+    "password": "Пароль",
+    "displayName": "Отображаемое имя",
+    "forgotPassword": "Забыли пароль?",
+    "noAccount": "Нет аккаунта?",
+    "hasAccount": "Уже есть аккаунт?",
+    "signIn": "Войти",
+    "register": "Создать аккаунт",
+    "mfaTitle": "Двухфакторная проверка",
+    "mfaCode": "6-значный код",
+    "verify": "Подтвердить"
+  },
+  "footer": {
+    "about": "О нас",
+    "contact": "Контакты",
+    "editorialPolicy": "Редакционная политика",
+    "corrections": "Исправления",
+    "privacy": "Конфиденциальность",
+    "terms": "Условия",
+    "commentPolicy": "Правила комментариев",
+    "copyright": "8AM NEWS. Все права защищены."
+  }
+}
