@@ -9,8 +9,18 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export default function CategoriesAdminPage() {
   const [slug, setSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
   const [nameEn, setNameEn] = useState("");
   const [nameRu, setNameRu] = useState("");
 
@@ -19,11 +29,19 @@ export default function CategoriesAdminPage() {
     queryFn: () => categoryService.listAdmin(),
   });
 
+  const handleNameEnChange = (val: string) => {
+    setNameEn(val);
+    if (!slugTouched) {
+      setSlug(toSlug(val));
+    }
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await categoryService.create({ slug, nameEn, nameRu });
+      await categoryService.create({ slug: slug || toSlug(nameEn), nameEn, nameRu });
       setSlug("");
+      setSlugTouched(false);
       setNameEn("");
       setNameRu("");
       toast.success("Category created");
@@ -49,10 +67,36 @@ export default function CategoriesAdminPage() {
         Categories & Sections
       </h1>
 
-      <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 border border-[var(--border-color)] p-4 sm:grid-cols-4 sm:items-end">
-        <Input label="Slug" placeholder="science" value={slug} onChange={(e) => setSlug(e.target.value)} required />
-        <Input label="Name (EN)" value={nameEn} onChange={(e) => setNameEn(e.target.value)} required />
-        <Input label="Name (RU)" value={nameRu} onChange={(e) => setNameRu(e.target.value)} required />
+      <form onSubmit={handleCreate} className="grid grid-cols-1 gap-4 border border-[var(--border-color)] p-4 sm:grid-cols-4 sm:items-end">
+        <Input
+          label="Name (EN)"
+          value={nameEn}
+          onChange={(e) => handleNameEnChange(e.target.value)}
+          translateDirection="EN_TO_RU"
+          onTranslated={(ru) => setNameRu(ru)}
+          required
+        />
+        <Input
+          label="Name (RU)"
+          value={nameRu}
+          onChange={(e) => setNameRu(e.target.value)}
+          translateDirection="RU_TO_EN"
+          onTranslated={(en) => {
+            setNameEn(en);
+            if (!slugTouched) setSlug(toSlug(en));
+          }}
+          required
+        />
+        <Input
+          label="Slug (Auto)"
+          placeholder="sports"
+          value={slug}
+          onChange={(e) => {
+            setSlugTouched(true);
+            setSlug(toSlug(e.target.value));
+          }}
+          required
+        />
         <Button type="submit">Add Category</Button>
       </form>
 
