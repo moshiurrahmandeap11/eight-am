@@ -66,21 +66,11 @@ export function Header() {
           </button>
           <Link
             href={`/${locale}`}
-            className="flex items-center gap-1.5"
+            className="flex items-center"
             aria-label={t("brand.name")}
           >
-            <span className="inline-flex items-center gap-0.5">
-              {["8", "A", "M"].map((ch) => (
-                <span
-                  key={ch}
-                  className="inline-flex h-6 w-6 items-center justify-center bg-[#14232D] text-xs font-black text-white sm:h-7 sm:w-7 sm:text-sm dark:bg-[#CFFF04] dark:text-[#14232D]"
-                >
-                  {ch}
-                </span>
-              ))}
-            </span>
-            <span className="font-editorial text-base font-black tracking-tight text-[var(--text-primary)] sm:text-xl">
-              NEWS
+            <span className="font-editorial text-xl font-black tracking-tight text-[var(--text-primary)] sm:text-2xl">
+              {t("brand.name")}
             </span>
           </Link>
         </div>
