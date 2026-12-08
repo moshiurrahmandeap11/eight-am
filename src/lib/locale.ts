@@ -30,3 +30,18 @@ export const formatNewsDate = (dateStr?: string | null, locale = "en"): string =
     minute: "2-digit",
   }).format(d);
 };
+
+export const formatRelativeNewsTime = (dateStr?: string | null, locale = "en"): string => {
+  if (!dateStr) return "";
+  const diffSec = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale === "ru" ? "ru" : "en", { numeric: "auto" });
+
+  if (diffSec < 60) return rtf.format(-Math.max(1, diffSec), "second");
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return rtf.format(-diffMin, "minute");
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return rtf.format(-diffHr, "hour");
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return rtf.format(-diffDay, "day");
+  return formatNewsDate(dateStr, locale);
+};
