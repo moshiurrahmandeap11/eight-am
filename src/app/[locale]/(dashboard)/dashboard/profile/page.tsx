@@ -1,19 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { authService } from "@/services/auth.service";
 import { uploadService } from "@/services/upload.service";
 import { getApiErrorMessage } from "@/lib/axios";
+import { formatNewsDate } from "@/lib/locale";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/ui/Badge";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Modal } from "@/components/ui/Modal";
 import { ImageDropzone } from "@/components/shared/ImageDropzone";
 
 export default function ProfilePage() {
-  const { user, refetchUser } = useAuth();
+  const { user, refetchUser, logout } = useAuth();
+  const locale = useLocale();
+  const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [preferredLocale, setPreferredLocale] = useState<"EN" | "RU">("EN");
   const [portraitUrl, setPortraitUrl] = useState<string | null>(null);
@@ -36,6 +44,23 @@ export default function ProfilePage() {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
+  // Notification preferences
+  const [emailReplies, setEmailReplies] = useState(true);
+  const [emailEditorial, setEmailEditorial] = useState(true);
+  const [inAppReactions, setInAppReactions] = useState(true);
+  const [inAppBookmarks, setInAppBookmarks] = useState(true);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+
+  // Account closure modal
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
+  const [closingAccount, setClosingAccount] = useState(false);
+
+  const { data: sessions = [], refetch: refetchSessions } = useQuery({
+    queryKey: ["auth", "sessions"],
+    queryFn: () => authService.getSessions(),
+    enabled: Boolean(user),
+  });
+
   useEffect(() => {
     if (!user) return;
     setDisplayName(user.displayName || "");
@@ -49,6 +74,13 @@ export default function ProfilePage() {
     setBioRu(user.profile?.bioRu || "");
     setTwitterUrl(user.profile?.socialLinks?.twitter || "");
     setLinkedinUrl(user.profile?.socialLinks?.linkedin || "");
+    const prefs = user.profile?.notificationPreferences;
+    if (prefs) {
+      setEmailReplies(prefs.emailReplies ?? true);
+      setEmailEditorial(prefs.emailEditorial ?? true);
+      setInAppReactions(prefs.inAppReactions ?? true);
+      setInAppBookmarks(prefs.inAppBookmarks ?? true);
+    }
   }, [user]);
 
   const handleAvatarSelected = async (file: File | null) => {
@@ -142,6 +174,51 @@ export default function ProfilePage() {
       toast.success("MFA disabled");
     } catch (err) {
       toast.error(getApiErrorMessage(err));
+    }
+  };
+
+  const saveNotifPrefs = async () => {
+    setSavingPrefs(true);
+    try {
+      await authService.updateMe({
+        notificationPreferences: {
+          emailReplies,
+          emailEditorial,
+          inAppReactions,
+          inAppBookmarks,
+        },
+      });
+      refetchUser();
+      toast.success("Notification preferences saved");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
+
+  const handleRevokeSession = async (sessionId: string) => {
+    try {
+      await authService.revokeSession(sessionId);
+      toast.success("Session revoked");
+      refetchSessions();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    }
+  };
+
+  const handleCloseAccount = async () => {
+    setClosingAccount(true);
+    try {
+      await authService.closeAccount();
+      toast.success("Account deletion requested. Signing out...");
+      await logout();
+      router.push(`/${locale}`);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setClosingAccount(false);
+      setCloseModalOpen(false);
     }
   };
 
@@ -318,6 +395,98 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      {/* Notification Preferences */}
+      <div className="space-y-4 border-t border-[var(--border-color)] pt-6">
+        <h2 className="text-sm font-bold uppercase tracking-wider">Notification Preferences</h2>
+        <div className="space-y-2.5">
+          <Checkbox
+            label="Email notifications for comment replies"
+            checked={emailReplies}
+            onChange={(e) => setEmailReplies(e.target.checked)}
+          />
+          <Checkbox
+            label="Email notifications for editorial feedback & article status"
+            checked={emailEditorial}
+            onChange={(e) => setEmailEditorial(e.target.checked)}
+          />
+          <Checkbox
+            label="In-app notifications for article & comment reactions"
+            checked={inAppReactions}
+            onChange={(e) => setInAppReactions(e.target.checked)}
+          />
+          <Checkbox
+            label="In-app notifications when readers bookmark my articles"
+            checked={inAppBookmarks}
+            onChange={(e) => setInAppBookmarks(e.target.checked)}
+          />
+        </div>
+        <Button size="sm" variant="outline" isLoading={savingPrefs} onClick={saveNotifPrefs}>
+          Save Preferences
+        </Button>
+      </div>
+
+      {/* Active Sessions */}
+      <div className="space-y-3 border-t border-[var(--border-color)] pt-6">
+        <h2 className="text-sm font-bold uppercase tracking-wider">Active Sessions</h2>
+        <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)]">
+          {sessions.length === 0 ? (
+            <p className="p-3 text-xs text-[var(--text-secondary)]">No active sessions recorded.</p>
+          ) : (
+            sessions.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
+                <div>
+                  <p className="font-medium text-[var(--text-primary)]">
+                    {s.userAgent || "Unknown device"}
+                  </p>
+                  <p className="text-[var(--text-secondary)]">
+                    IP: {s.ipAddress || "—"} · Signed in {formatNewsDate(s.createdAt, locale)}
+                  </p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => handleRevokeSession(s.id)}>
+                  Revoke
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Account Closure / Deletion Request */}
+      <div className="space-y-3 border-t border-red-300 pt-6 dark:border-red-900">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-red-600">Account Closure</h2>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Requesting account closure deactivates your login and schedules your personal data for deletion under our privacy retention policy.
+        </p>
+        <Button size="sm" variant="danger" onClick={() => setCloseModalOpen(true)}>
+          Request Account Deletion
+        </Button>
+      </div>
+
+      <Modal
+        isOpen={closeModalOpen}
+        onClose={() => setCloseModalOpen(false)}
+        title="Confirm Account Deletion"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-secondary)]">
+            Are you sure you want to close your 8AM NEWS account? All active sessions will be revoked immediately.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => setCloseModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              isLoading={closingAccount}
+              onClick={handleCloseAccount}
+            >
+              Confirm Deletion
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

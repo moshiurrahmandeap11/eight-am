@@ -41,13 +41,28 @@ export const categoryService = {
     return data.data;
   },
 
-  listTags: async () => {
-    const { data } = await axiosInstance.get<ApiResponse<Tag[]>>("/tags");
+  listTags: async (activeOnly = false) => {
+    const { data } = await axiosInstance.get<ApiResponse<Tag[]>>("/tags", {
+      params: { ...(activeOnly ? { activeOnly: true } : {}) },
+    });
     return data.data;
   },
 
-  createTag: async (payload: { nameEn: string; nameRu: string }) => {
+  createTag: async (payload: { nameEn: string; nameRu: string; slug?: string }) => {
     const { data } = await axiosInstance.post<ApiResponse<Tag>>("/tags", payload);
     return data.data;
+  },
+
+  updateTag: async (
+    id: string,
+    payload: { nameEn?: string; nameRu?: string; isActive?: boolean }
+  ) => {
+    const { data } = await axiosInstance.patch<ApiResponse<Tag>>(`/tags/${id}`, payload);
+    return data.data;
+  },
+
+  deleteTag: async (id: string) => {
+    const { data } = await axiosInstance.delete<ApiResponse<null>>(`/tags/${id}`);
+    return data;
   },
 };

@@ -17,6 +17,7 @@ import {
   FileText,
   FolderTree,
   Home,
+  ImageIcon,
   LayoutDashboard,
   MessageSquareWarning,
   ScrollText,
@@ -106,6 +107,13 @@ export function DashboardSidebar({
       href: `/${locale}/dashboard/admin/categories`,
       icon: FolderTree,
       perm: "category:manage",
+    },
+    {
+      key: "media",
+      label: t("nav.media"),
+      href: `/${locale}/dashboard/admin/media`,
+      icon: ImageIcon,
+      perm: "media:upload",
     },
     {
       key: "settings",

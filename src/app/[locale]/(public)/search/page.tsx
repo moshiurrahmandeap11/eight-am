@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +19,16 @@ export default function SearchPage() {
   const [q, setQ] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "");
   const [sort, setSort] = useState(searchParams.get("sort") || "latest");
+  const [dateFrom, setDateFrom] = useState(searchParams.get("dateFrom") || "");
+  const [dateTo, setDateTo] = useState(searchParams.get("dateTo") || "");
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setQ(searchParams.get("q") || "");
+    setCategory(searchParams.get("category") || "");
+    setSort(searchParams.get("sort") || "latest");
+    setPage(1);
+  }, [searchParams]);
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories", "public"],
@@ -27,12 +36,14 @@ export default function SearchPage() {
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ["articles", "search", q, category, sort, page],
+    queryKey: ["articles", "search", q, category, sort, dateFrom, dateTo, page],
     queryFn: () =>
       articleService.searchPublic({
         q: q || undefined,
         category: category || undefined,
         tag: searchParams.get("tag") || undefined,
+        dateFrom: dateFrom ? new Date(dateFrom).toISOString() : undefined,
+        dateTo: dateTo ? new Date(`${dateTo}T23:59:59`).toISOString() : undefined,
         sort,
         page,
         limit: 12,
@@ -45,7 +56,7 @@ export default function SearchPage() {
         Search & Archive
       </h1>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <Input
           placeholder="Search headlines, authors, topics..."
           value={q}
@@ -53,7 +64,7 @@ export default function SearchPage() {
             setQ(e.target.value);
             setPage(1);
           }}
-          containerClassName="sm:col-span-2"
+          containerClassName="lg:col-span-2"
         />
         <Select
           value={category}
@@ -66,6 +77,24 @@ export default function SearchPage() {
             label: pickLocalizedName(c, locale),
             value: c.slug,
           }))}
+        />
+        <Input
+          type="date"
+          aria-label="Published from"
+          value={dateFrom}
+          onChange={(e) => {
+            setDateFrom(e.target.value);
+            setPage(1);
+          }}
+        />
+        <Input
+          type="date"
+          aria-label="Published to"
+          value={dateTo}
+          onChange={(e) => {
+            setDateTo(e.target.value);
+            setPage(1);
+          }}
         />
         <Select
           value={sort}
@@ -98,7 +127,7 @@ export default function SearchPage() {
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             Previous
           </Button>
-          <span className="self-center text-xs text-[var(--text-secondary)]">
+          <span className="text-xs text-[var(--text-secondary)] py-1.5">
             {page} / {data.meta.totalPages}
           </span>
           <Button

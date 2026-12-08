@@ -12,6 +12,13 @@ export type ArticleStatus =
   | "REJECTED"
   | "ARCHIVED";
 
+export interface NotificationPreferences {
+  emailReplies?: boolean;
+  emailEditorial?: boolean;
+  inAppReactions?: boolean;
+  inAppBookmarks?: boolean;
+}
+
 export interface UserProfile {
   userId: string;
   portraitUrl?: string | null;
@@ -22,6 +29,7 @@ export interface UserProfile {
   languages?: string | null;
   areasOfInterest?: string | null;
   socialLinks?: Record<string, string> | null;
+  notificationPreferences?: NotificationPreferences | null;
 }
 
 export interface AuthUser {
@@ -57,6 +65,7 @@ export interface Tag {
   slug: string;
   nameEn: string;
   nameRu: string;
+  isActive?: boolean;
 }
 
 export interface MediaItem {
@@ -95,6 +104,8 @@ export interface Article {
   categoryId: string;
   subcategoryId?: string | null;
   primaryAuthorId: string;
+  assignedEditorId?: string | null;
+  assignedEditor?: { id: string; displayName: string } | null;
   status: ArticleStatus;
   isSensitive: boolean;
   isPhotoStory: boolean;
@@ -102,7 +113,9 @@ export interface Article {
   commentsEnabled: boolean;
   preModerateComments: boolean;
   embedUrl?: string | null;
+  suggestedPublishAt?: string | null;
   scheduledAt?: string | null;
+  scheduledUnpublishAt?: string | null;
   publishedAt?: string | null;
   updatedAt?: string;
   viewCount: number;

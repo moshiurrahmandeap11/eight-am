@@ -1,91 +1,71 @@
-"use client";
-
-import { useState } from "react";
-import { useParams } from "next/navigation";
-import { useLocale } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
-import { categoryService } from "@/services/category.service";
-import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { ArticleCard } from "@/components/shared/ArticleCard";
+import type { Metadata } from "next";
+import { buildCanonicalAndAlternates, fetchSeoApi, SITE_URL } from "@/lib/seo";
 import { pickLocalizedName } from "@/lib/locale";
+import { Category } from "@/types";
+import { CategoryPageClient } from "./CategoryPageClient";
 
-export default function CategoryPage() {
-  const params = useParams<{ slug: string }>();
-  const locale = useLocale();
-  const [page, setPage] = useState(1);
+interface CategoryPayload {
+  category: Category;
+}
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["category", params.slug, page],
-    queryFn: () => categoryService.getBySlug(params.slug, page),
-  });
-
-  if (isLoading) {
-    return (
-      <Container className="py-8">
-        <Skeleton className="h-12 w-64 mb-6" />
-        <Skeleton className="h-80 w-full" />
-      </Container>
-    );
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const payload = await fetchSeoApi<CategoryPayload>(`/categories/${slug}?page=1`, 180);
+  if (!payload?.category) {
+    return { title: "Section Not Found", robots: { index: false, follow: false } };
   }
 
-  if (!data) {
-    return (
-      <Container className="py-12 text-center text-sm text-[var(--text-secondary)]">
-        Category not found.
-      </Container>
-    );
-  }
+  const name = pickLocalizedName(payload.category, locale);
+  const desc =
+    (locale === "ru" ? payload.category.descriptionRu : payload.category.descriptionEn) ||
+    `${name} news and student journalism on 8AM NEWS.`;
 
-  const desc = locale === "ru" ? data.category.descriptionRu : data.category.descriptionEn;
+  return {
+    title: name,
+    description: desc,
+    alternates: buildCanonicalAndAlternates(`/category/${slug}`, locale),
+    openGraph: {
+      type: "website",
+      url: `${SITE_URL}/${locale}/category/${slug}`,
+      title: `${name} | 8AM NEWS`,
+      description: desc,
+      siteName: "8AM NEWS",
+    },
+  };
+}
+
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const payload = await fetchSeoApi<CategoryPayload>(`/categories/${slug}?page=1`, 180);
+  const name = payload?.category ? pickLocalizedName(payload.category, locale) : slug;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${name} — 8AM NEWS`,
+    url: `${SITE_URL}/${locale}/category/${slug}`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: "8AM NEWS",
+      url: `${SITE_URL}/${locale}`,
+    },
+  };
 
   return (
-    <Container className="py-8">
-      <div className="border-b-2 border-[#14232D] pb-4 dark:border-[#CFFF04]">
-        <h1 className="font-editorial text-3xl sm:text-4xl font-bold">
-          {pickLocalizedName(data.category, locale)}
-        </h1>
-        {desc ? <p className="mt-2 text-sm text-[var(--text-secondary)]">{desc}</p> : null}
-      </div>
-
-      {data.featured ? (
-        <div className="mt-8 border-b border-[var(--border-color)] pb-8">
-          <ArticleCard article={data.featured} variant="lead" />
-        </div>
-      ) : null}
-
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {data.articles
-          .filter((a) => a.id !== data.featured?.id)
-          .map((story) => (
-            <ArticleCard key={story.id} article={story} />
-          ))}
-      </div>
-
-      {data.meta.totalPages > 1 ? (
-        <div className="mt-8 flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-xs text-[var(--text-secondary)]">
-            {page} / {data.meta.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= data.meta.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      ) : null}
-    </Container>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <CategoryPageClient />
+    </>
   );
 }

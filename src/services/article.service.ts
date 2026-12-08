@@ -15,6 +15,7 @@ export const articleService = {
         article?: Article;
         visibleCommentCount?: number;
         reactionCount?: number;
+        viewerState?: { liked: boolean; bookmarked: boolean };
         relatedStories?: Article[];
         moreFromEightAm?: Article[];
         redirectToSlug?: string;
@@ -138,6 +139,61 @@ export const articleService = {
       `/articles/${id}/correction`,
       payload
     );
+    return data.data;
+  },
+
+  listEditorialStaff: async () => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{ id: string; displayName: string; email: string; userRoles: { role: { name: string } }[] }[]>
+    >("/articles/editors");
+    return data.data;
+  },
+
+  listContributors: async () => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{ id: string; displayName: string; isVerifiedContributor: boolean }[]>
+    >("/articles/contributors");
+    return data.data;
+  },
+
+  assignEditor: async (id: string, assignedEditorId: string | null) => {
+    const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/assign`, {
+      assignedEditorId,
+    });
+    return data.data;
+  },
+
+  getInternalNotes: async (id: string) => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<{ id: string; note: string; createdAt: string; author: { id: string; displayName: string } }[]>
+    >(`/articles/${id}/internal-notes`);
+    return data.data;
+  },
+
+  addInternalNote: async (id: string, note: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<unknown>>(
+      `/articles/${id}/internal-notes`,
+      { note }
+    );
+    return data.data;
+  },
+
+  getVersions: async (id: string) => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<
+        {
+          id: string;
+          versionNumber: number;
+          locale: "EN" | "RU";
+          headline: string;
+          changeNote?: string | null;
+          isMaterialCorrection: boolean;
+          publicCorrectionNote?: string | null;
+          createdAt: string;
+          editor?: { id: string; displayName: string } | null;
+        }[]
+      >
+    >(`/articles/${id}/versions`);
     return data.data;
   },
 };

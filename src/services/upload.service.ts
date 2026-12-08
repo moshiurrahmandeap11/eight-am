@@ -22,11 +22,29 @@ export const uploadService = {
     return data.data;
   },
 
-  listMedia: async (page = 1, limit = 20) => {
+  listMedia: async (page = 1, limit = 20, q?: string) => {
     const { data } = await axiosInstance.get<ApiResponse<MediaItem[]>>("/upload/media", {
-      params: { page, limit },
+      params: { page, limit, ...(q ? { q } : {}) },
     });
     return data;
+  },
+
+  updateMedia: async (
+    id: string,
+    payload: {
+      altTextEn?: string | null;
+      altTextRu?: string | null;
+      captionEn?: string | null;
+      captionRu?: string | null;
+      creatorName?: string | null;
+      sourceLicence?: string | null;
+    }
+  ) => {
+    const { data } = await axiosInstance.patch<ApiResponse<MediaItem>>(
+      `/upload/media/${id}`,
+      payload
+    );
+    return data.data;
   },
 
   deleteMedia: async (id: string) => {

@@ -102,4 +102,35 @@ export const authService = {
     );
     return data.data;
   },
+
+  getSessions: async () => {
+    const { data } = await axiosInstance.get<
+      ApiResponse<
+        {
+          id: string;
+          userAgent?: string | null;
+          ipAddress?: string | null;
+          mfaVerified: boolean;
+          createdAt: string;
+          expiresAt: string;
+        }[]
+      >
+    >("/auth/sessions");
+    return data.data;
+  },
+
+  revokeSession: async (sessionId: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<{ revoked: boolean }>>(
+      "/auth/sessions/revoke",
+      { sessionId }
+    );
+    return data.data;
+  },
+
+  closeAccount: async () => {
+    const { data } = await axiosInstance.post<ApiResponse<{ closed: boolean }>>(
+      "/auth/close-account"
+    );
+    return data.data;
+  },
 };

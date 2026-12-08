@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -18,8 +19,23 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "8AM NEWS — The World, Through Student Journalism",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "8AM NEWS — The World, Through Student Journalism",
+    template: "%s | 8AM NEWS",
+  },
   description: "A professional, bilingual student-powered digital newspaper.",
+  openGraph: {
+    type: "website",
+    siteName: "8AM NEWS",
+    title: "8AM NEWS — The World, Through Student Journalism",
+    description: "A professional, bilingual student-powered digital newspaper.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "8AM NEWS — The World, Through Student Journalism",
+    description: "A professional, bilingual student-powered digital newspaper.",
+  },
 };
 
 export default function RootLayout({
