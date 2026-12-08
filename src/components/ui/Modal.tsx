@@ -41,7 +41,7 @@ export function Modal({ isOpen, onClose, title, children, className }: ModalProp
             role="dialog"
             aria-modal="true"
             className={cn(
-              "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto border border-[var(--border-color)] bg-[var(--bg-primary)] p-5 sm:p-6 shadow-xl",
+              "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overflow-x-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] p-5 sm:p-6 shadow-xl",
               className
             )}
           >
