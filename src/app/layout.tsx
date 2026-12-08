@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, PT_Serif } from "next/font/google";
+import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import "./globals.css";
 
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin", "cyrillic"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const ptSerif = PT_Serif({
-  weight: ["400", "700"],
+const sourceSerif = Source_Serif_4({
+  weight: ["400", "600", "700", "800"],
   subsets: ["latin", "cyrillic"],
   variable: "--font-serif",
   display: "swap",
@@ -30,7 +31,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} ${ptSerif.variable} font-sans-ui min-h-screen`}
+        className={`${ibmPlexSans.variable} ${sourceSerif.variable} font-sans-ui min-h-screen`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>
