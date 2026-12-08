@@ -1,8 +1,11 @@
 "use client";
 
 import { forwardRef, InputHTMLAttributes, useId, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Languages } from "lucide-react";
+import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
+import { adminService } from "@/services/admin.service";
+import { getApiErrorMessage } from "@/lib/axios";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -10,6 +13,8 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   containerClassName?: string;
   labelClassName?: string;
+  translateDirection?: "EN_TO_RU" | "RU_TO_EN";
+  onTranslated?: (translatedText: string) => void;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -23,6 +28,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       helperText,
       type = "text",
       id,
+      translateDirection,
+      onTranslated,
+      value,
       ...props
     },
     ref
@@ -30,27 +38,79 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const generatedId = useId();
     const inputId = id || generatedId;
     const [showPassword, setShowPassword] = useState(false);
+    const [translating, setTranslating] = useState(false);
+
     const isPassword = type === "password";
     const resolvedType = isPassword && showPassword ? "text" : type;
 
+    const handleTranslate = async () => {
+      const text = typeof value === "string" ? value.trim() : "";
+      if (!text) {
+        return toast.error(
+          translateDirection === "EN_TO_RU" ? "Enter English text first" : "Enter Russian text first"
+        );
+      }
+      if (!translateDirection || !onTranslated) return;
+
+      setTranslating(true);
+      try {
+        const translated = await adminService.translateText({
+          text,
+          fromLocale: translateDirection === "EN_TO_RU" ? "EN" : "RU",
+          toLocale: translateDirection === "EN_TO_RU" ? "RU" : "EN",
+        });
+        onTranslated(translated);
+      } catch (err) {
+        toast.error(getApiErrorMessage(err));
+      } finally {
+        setTranslating(false);
+      }
+    };
+
     return (
       <div className={cn("flex w-full flex-col gap-1.5", containerClassName)}>
-        {label ? (
-          <label
-            htmlFor={inputId}
-            className={cn(
-              "text-xs sm:text-sm font-medium text-[var(--text-primary)]",
-              labelClassName
+        {label || translateDirection ? (
+          <div className="flex items-center justify-between gap-2">
+            {label ? (
+              <label
+                htmlFor={inputId}
+                className={cn(
+                  "text-xs sm:text-sm font-medium text-[var(--text-primary)]",
+                  labelClassName
+                )}
+              >
+                {label}
+              </label>
+            ) : (
+              <span />
             )}
-          >
-            {label}
-          </label>
+
+            {translateDirection && onTranslated ? (
+              <button
+                type="button"
+                onClick={handleTranslate}
+                disabled={translating}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#14232D] hover:underline dark:text-[#CFFF04] cursor-pointer disabled:opacity-50"
+              >
+                <Languages className="h-3 w-3" />
+                <span>
+                  {translating
+                    ? "Translating..."
+                    : translateDirection === "EN_TO_RU"
+                      ? "To RU"
+                      : "To EN"}
+                </span>
+              </button>
+            ) : null}
+          </div>
         ) : null}
+
         <div className="relative w-full">
           <input
             ref={ref}
             id={inputId}
             type={resolvedType}
+            value={value}
             aria-invalid={Boolean(error)}
             className={cn(
               "w-full border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors focus:border-[#14232D] focus:outline-none dark:focus:border-[#CFFF04] disabled:cursor-not-allowed disabled:opacity-50",
