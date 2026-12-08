@@ -63,9 +63,6 @@ export function Header() {
             <span className="font-editorial text-xl sm:text-2xl font-black tracking-tight text-[var(--text-primary)]">
               {t("brand.name")}
             </span>
-            <span className="hidden sm:block text-[11px] text-[var(--text-secondary)]">
-              {t("brand.tagline")}
-            </span>
           </Link>
         </div>
 

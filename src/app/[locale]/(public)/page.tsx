@@ -40,9 +40,11 @@ export default function HomePage() {
     data?.topStories.length ? data.topStories : data?.latestNews.items || []
   ).filter((s) => s.id !== leadStory?.id);
 
-  // BBC-style 3-column top grid: 2 visual cards on left, Lead in center, 4 compact cards on right
-  const leftColumnStories = secondaryPool.slice(0, 2);
-  const rightColumnStories = secondaryPool.slice(2, 6);
+  // BBC-style 3-column top grid: balanced left (up to 2), center lead, right (up to 4)
+  const leftColumnStories =
+    secondaryPool.length === 2 ? secondaryPool.slice(0, 1) : secondaryPool.slice(0, 2);
+  const rightColumnStories =
+    secondaryPool.length === 2 ? secondaryPool.slice(1, 2) : secondaryPool.slice(2, 6);
   const usedIds = new Set([
     ...(leadStory ? [leadStory.id] : []),
     ...leftColumnStories.map((s) => s.id),
@@ -107,16 +109,16 @@ export default function HomePage() {
                   leftColumnStories.length > 0 && rightColumnStories.length > 0
                     ? "order-1 lg:order-2 lg:col-span-6"
                     : leftColumnStories.length > 0 || rightColumnStories.length > 0
-                      ? "order-1 lg:order-2 lg:col-span-8"
-                      : "order-1 lg:col-span-12"
+                      ? "order-1 lg:order-2 lg:col-span-6"
+                      : "order-1 lg:col-span-8 lg:col-start-3"
                 }
               >
                 {leadStory ? <ArticleCard article={leadStory} variant="lead" /> : null}
               </div>
 
-              {/* Right Column: 4 Compact Text Stories */}
+              {/* Right Column: Compact Text Stories */}
               {rightColumnStories.length > 0 ? (
-                <div className="order-3 lg:col-span-3 lg:border-l lg:border-[var(--border-color)] lg:pl-5">
+                <div className="order-3 lg:col-span-3">
                   {rightColumnStories.map((story) => (
                     <ArticleCard key={story.id} article={story} variant="compact" />
                   ))}
