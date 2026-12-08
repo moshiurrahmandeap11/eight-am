@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authService } from "@/services/auth.service";
 import { AuthUser } from "@/types";
@@ -39,6 +39,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.setQueryData(["auth", "me"], null);
     queryClient.invalidateQueries({ queryKey: ["auth"] });
   };
+
+  useEffect(() => {
+    if (!data?.id) return;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5362/api/v1";
+    const es = new EventSource(`${apiBase}/events/me`, { withCredentials: true });
+    es.addEventListener("notification_created", () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+    return () => es.close();
+  }, [data?.id, queryClient]);
 
   return (
     <AuthContext.Provider
