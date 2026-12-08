@@ -49,6 +49,13 @@ export const adminService = {
     return data.data;
   },
 
+  resetViews: async (articleId?: string) => {
+    const { data } = await axiosInstance.post<ApiResponse<null>>("/admin/views/reset", {
+      ...(articleId ? { articleId } : {}),
+    });
+    return data;
+  },
+
   getAuditLogs: async (page = 1, action?: string) => {
     const { data } = await axiosInstance.get<ApiResponse<any[]>>("/admin/audit-logs", {
       params: { page, ...(action ? { action } : {}) },
@@ -71,9 +78,9 @@ export const adminService = {
     return data.data;
   },
 
-  removeRole: async (userId: string, roleName: string) => {
+  removeRole: async (userId: string, roleName: string, scopedCategoryId?: string | null) => {
     const { data } = await axiosInstance.delete<ApiResponse<unknown>>(`/users/${userId}/roles`, {
-      data: { roleName },
+      data: { roleName, scopedCategoryId: scopedCategoryId ?? null },
     });
     return data.data;
   },

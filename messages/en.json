@@ -72,5 +72,78 @@
     "terms": "Terms of Use",
     "commentPolicy": "Comment Policy",
     "copyright": "8AM NEWS. All rights reserved."
+  },
+  "dashboard": {
+    "studio": "Studio",
+    "backToSite": "Back to Public Site",
+    "viewSite": "View Site",
+    "signOut": "Sign Out",
+    "nav": {
+      "overview": "Overview",
+      "bookmarks": "Bookmarks",
+      "notifications": "Notifications",
+      "profile": "Profile & MFA",
+      "myArticles": "My Articles",
+      "writeArticle": "Write Article",
+      "editorialQueue": "Editorial Queue",
+      "homepageCuration": "Homepage Curation",
+      "moderation": "Moderation & Reports",
+      "users": "Users & Roles",
+      "categories": "Categories & Tags",
+      "settings": "Policies & Settings",
+      "auditLogs": "Audit Logs"
+    },
+    "overview": {
+      "welcome": "Welcome, {name}",
+      "verifiedContributor": "Verified Contributor",
+      "platformOverview": "Newsroom & Platform Overview",
+      "resetViews": "Reset Views",
+      "pendingReviews": "Pending Reviews",
+      "openReports": "Open Reports",
+      "uniqueViews": "Unique Views",
+      "registeredUsers": "Registered Users",
+      "readerLocations": "Reader Locations (Unique Views)",
+      "contributorWorkspace": "My Contributor Workspace",
+      "writeArticle": "Write Article",
+      "myArticles": "My Articles",
+      "drafts": "Drafts",
+      "inReview": "In Review",
+      "revisionNeeded": "Revision Needed",
+      "published": "Published",
+      "myArticleViews": "My Article Views",
+      "savedBookmarks": "Saved Bookmarks",
+      "savedBookmarksDesc": "Access articles you saved for later reading.",
+      "notificationsTitle": "Notifications",
+      "notificationsDesc": "View replies and reactions to your comments.",
+      "profileTitle": "Profile & Security",
+      "profileDesc": "Manage your display profile, password and MFA."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unread": "unread",
+      "markAllRead": "Mark All Read",
+      "loading": "Loading...",
+      "empty": "No notifications."
+    },
+    "users": {
+      "title": "Users & Role Management",
+      "subtitle": "Assign or remove newsroom roles, scope section editors to categories, and manage account status.",
+      "searchPlaceholder": "Search email or name...",
+      "allRoles": "All Roles",
+      "roleGuide": "Role Guide",
+      "manageRoles": "Manage Roles",
+      "verify": "Verify",
+      "unverify": "Unverify",
+      "suspend": "Suspend",
+      "activate": "Activate"
+    },
+    "moderation": {
+      "title": "Moderation & Reports Queue",
+      "subtitle": "Preview reported comments, hide or remove violations, and warn or suspend repeat offenders.",
+      "empty": "No reports in queue.",
+      "moderateResolve": "Moderate & Resolve",
+      "dismiss": "Dismiss",
+      "viewOnArticle": "View on article"
+    }
   }
 }

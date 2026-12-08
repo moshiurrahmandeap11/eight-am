@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { ArrowUpRight } from "lucide-react";
@@ -32,6 +32,7 @@ function resolveNotificationHref(referenceUrl: string, locale: string): string {
 
 export default function NotificationsPage() {
   const locale = useLocale();
+  const t = useTranslations("dashboard.notifications");
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
@@ -87,17 +88,17 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
         <h1 className="font-editorial text-2xl font-bold">
-          Notifications ({data?.unreadCount ?? 0} unread)
+          {t("title")} ({data?.unreadCount ?? 0} {t("unread")})
         </h1>
         <Button variant="outline" size="sm" onClick={markAll}>
-          Mark All Read
+          {t("markAllRead")}
         </Button>
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-[var(--text-secondary)]">Loading...</p>
+        <p className="text-sm text-[var(--text-secondary)]">{t("loading")}</p>
       ) : (data?.items || []).length === 0 ? (
-        <p className="text-sm text-[var(--text-secondary)]">No notifications.</p>
+        <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
       ) : (
         <div className="divide-y divide-[var(--border-color)]">
           {(data?.items || []).map((n: NotificationItem) => (

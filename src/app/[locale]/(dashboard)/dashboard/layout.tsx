@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +18,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isLoading, isAuthenticated } = usePermission();
   const { logout } = useAuth();
   const locale = useLocale();
+  const t = useTranslations("dashboard");
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -97,7 +98,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               href={`/${locale}`}
               className="hidden sm:inline-flex items-center gap-1 border border-[var(--border-color)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
             >
-              <span>View Site</span>
+              <span>{t("viewSite")}</span>
               <ExternalLink className="h-3 w-3" />
             </Link>
             <Button
@@ -109,7 +110,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               }}
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t("signOut")}</span>
             </Button>
           </div>
         </header>

@@ -72,5 +72,78 @@
     "terms": "Условия",
     "commentPolicy": "Правила комментариев",
     "copyright": "8AM NEWS. Все права защищены."
+  },
+  "dashboard": {
+    "studio": "Студия",
+    "backToSite": "На сайт",
+    "viewSite": "Открыть сайт",
+    "signOut": "Выйти",
+    "nav": {
+      "overview": "Обзор",
+      "bookmarks": "Закладки",
+      "notifications": "Уведомления",
+      "profile": "Профиль и MFA",
+      "myArticles": "Мои статьи",
+      "writeArticle": "Написать статью",
+      "editorialQueue": "Очередь редакции",
+      "homepageCuration": "Главная страница",
+      "moderation": "Модерация и жалобы",
+      "users": "Пользователи и роли",
+      "categories": "Категории и теги",
+      "settings": "Политики и настройки",
+      "auditLogs": "Журнал аудита"
+    },
+    "overview": {
+      "welcome": "Добро пожаловать, {name}",
+      "verifiedContributor": "Проверенный автор",
+      "platformOverview": "Обзор редакции и платформы",
+      "resetViews": "Сбросить просмотры",
+      "pendingReviews": "На проверке",
+      "openReports": "Открытые жалобы",
+      "uniqueViews": "Уникальные просмотры",
+      "registeredUsers": "Пользователи",
+      "readerLocations": "География читателей (уникальные просмотры)",
+      "contributorWorkspace": "Рабочее место автора",
+      "writeArticle": "Написать статью",
+      "myArticles": "Мои статьи",
+      "drafts": "Черновики",
+      "inReview": "На рассмотрении",
+      "revisionNeeded": "Требуют доработки",
+      "published": "Опубликовано",
+      "myArticleViews": "Просмотры моих статей",
+      "savedBookmarks": "Сохранённые закладки",
+      "savedBookmarksDesc": "Статьи, которые вы сохранили для чтения позже.",
+      "notificationsTitle": "Уведомления",
+      "notificationsDesc": "Ответы и реакции на ваши комментарии.",
+      "profileTitle": "Профиль и безопасность",
+      "profileDesc": "Управление профилем, паролем и MFA."
+    },
+    "notifications": {
+      "title": "Уведомления",
+      "unread": "непрочитанных",
+      "markAllRead": "Прочитать все",
+      "loading": "Загрузка...",
+      "empty": "Уведомлений нет."
+    },
+    "users": {
+      "title": "Пользователи и роли",
+      "subtitle": "Назначение и снятие ролей редакции, привязка редакторов разделов и управление статусом.",
+      "searchPlaceholder": "Поиск по email или имени...",
+      "allRoles": "Все роли",
+      "roleGuide": "Справка по ролям",
+      "manageRoles": "Роли",
+      "verify": "Подтвердить",
+      "unverify": "Снять статус",
+      "suspend": "Заблокировать",
+      "activate": "Активировать"
+    },
+    "moderation": {
+      "title": "Очередь модерации и жалоб",
+      "subtitle": "Просмотр жалоб на комментарии, скрытие или удаление нарушений, предупреждения и блокировки.",
+      "empty": "Жалоб в очереди нет.",
+      "moderateResolve": "Принять меры",
+      "dismiss": "Отклонить",
+      "viewOnArticle": "Открыть в статье"
+    }
   }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -18,9 +19,12 @@ import { useAuth } from "@/components/providers/AuthProvider";
 export function Header() {
   const t = useTranslations();
   const locale = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
   const { user, can } = usePermission();
   const { logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
@@ -48,9 +52,10 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-primary)]">
-      {/* Top Masthead Bar */}
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      {/* Top Masthead Bar (Left logo, centered wide search on desktop, right controls) */}
+      <Container className="flex h-14 items-center justify-between gap-3 sm:h-16 lg:grid lg:grid-cols-12">
+        {/* Left: Mobile hamburger + 8AM NEWS Masthead */}
+        <div className="flex items-center gap-2 lg:col-span-3">
           <button
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
@@ -59,28 +64,70 @@ export function Header() {
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href={`/${locale}`} className="flex flex-col">
-            <span className="font-editorial text-xl sm:text-2xl font-black tracking-tight text-[var(--text-primary)]">
-              {t("brand.name")}
+          <Link
+            href={`/${locale}`}
+            className="flex items-center gap-1.5"
+            aria-label={t("brand.name")}
+          >
+            <span className="inline-flex items-center gap-0.5">
+              {["8", "A", "M"].map((ch) => (
+                <span
+                  key={ch}
+                  className="inline-flex h-6 w-6 items-center justify-center bg-[#14232D] text-xs font-black text-white sm:h-7 sm:w-7 sm:text-sm dark:bg-[#CFFF04] dark:text-[#14232D]"
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span className="font-editorial text-base font-black tracking-tight text-[var(--text-primary)] sm:text-xl">
+              NEWS
             </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Center: Wide Search Bar on Desktop */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = mobileSearch.trim();
+            router.push(q ? `/${locale}/search?q=${encodeURIComponent(q)}` : `/${locale}/search`);
+          }}
+          className="hidden lg:flex lg:col-span-6 lg:mx-auto lg:w-full lg:max-w-lg items-center border border-[var(--border-color)] bg-[var(--bg-secondary)] focus-within:border-[#14232D] dark:focus-within:border-[#CFFF04]"
+        >
+          <input
+            type="search"
+            value={mobileSearch}
+            onChange={(e) => setMobileSearch(e.target.value)}
+            placeholder={`${t("nav.search")}...`}
+            className="w-full bg-transparent px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label={t("nav.search")}
+            className="px-3.5 py-2 text-[var(--text-primary)] hover:opacity-75 cursor-pointer"
+          >
+            <Search className="h-4 w-4" />
+          </button>
+        </form>
+
+        {/* Right: Locale, Theme & Profile/Auth */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:col-span-3 lg:justify-self-end">
           <Link
             href={`/${locale}/search`}
             aria-label={t("nav.search")}
-            className="inline-flex h-8 items-center gap-1.5 border border-[var(--border-color)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+            className="hidden sm:inline-flex lg:hidden h-8 items-center gap-1.5 border border-[var(--border-color)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t("nav.search")}</span>
+            <span>{t("nav.search")}</span>
           </Link>
 
-          <LanguageSwitcher />
-          <ThemeSwitcher />
+          <div className="hidden sm:flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+          </div>
 
           {user ? (
-            <div ref={profileMenuRef} className="relative hidden sm:block">
+            <div ref={profileMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((p) => !p)}
@@ -161,102 +208,198 @@ export function Header() {
               </AnimatePresence>
             </div>
           ) : (
-            <Link href={`/${locale}/login`} className="hidden sm:inline-flex">
-              <Button variant="primary" size="sm">
-                {t("nav.signIn")}
-              </Button>
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <Link href={`/${locale}/register`} className="hidden sm:inline-flex">
+                <Button variant="primary" size="sm">
+                  {t("auth.register")}
+                </Button>
+              </Link>
+              <Link href={`/${locale}/login`}>
+                <Button variant="ghost" size="sm">
+                  {t("nav.signIn")}
+                </Button>
+              </Link>
+            </div>
           )}
         </div>
       </Container>
 
-      {/* Desktop Category Navigation */}
+      {/* Desktop Category Navigation (BBC-inspired clean centered bar with fluid tab indicator) */}
       <nav
         aria-label="Main sections"
-        className="hidden border-t border-[var(--border-color)] bg-[#14232D] text-white lg:block"
+        className="hidden border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:block"
       >
-        <Container className="flex items-center gap-6 overflow-x-auto py-2.5 text-xs font-semibold uppercase tracking-wider">
-          <Link href={`/${locale}`} className="shrink-0 hover:text-[#CFFF04] transition-colors">
-            {t("nav.home")}
-          </Link>
-          <Link
-            href={`/${locale}/search?sort=latest`}
-            className="shrink-0 hover:text-[#CFFF04] transition-colors"
-          >
-            {t("nav.latest")}
-          </Link>
-          {categories.map((cat) => (
+        <Container className="flex items-center justify-center gap-6 overflow-x-auto text-[13px] font-semibold">
+          {[
+            { href: `/${locale}`, label: t("nav.home"), active: pathname === `/${locale}` },
+            {
+              href: `/${locale}/search?sort=latest`,
+              label: t("nav.latest"),
+              active: pathname === `/${locale}/search`,
+            },
+            ...categories.map((cat) => {
+              const href = `/${locale}/category/${cat.slug}`;
+              return {
+                href,
+                label: pickLocalizedName(cat, locale),
+                active: pathname === href,
+              };
+            }),
+          ].map((tab) => (
             <Link
-              key={cat.id}
-              href={`/${locale}/category/${cat.slug}`}
-              className="shrink-0 hover:text-[#CFFF04] transition-colors"
+              key={tab.href}
+              href={tab.href}
+              className={`relative shrink-0 py-2.5 transition-colors duration-150 ${
+                tab.active
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
             >
-              {pickLocalizedName(cat, locale)}
+              <span>{tab.label}</span>
+              {tab.active ? (
+                <motion.span
+                  layoutId="header-nav-underline"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#14232D] dark:bg-[#CFFF04]"
+                />
+              ) : null}
             </Link>
           ))}
         </Container>
       </nav>
 
-      {/* Mobile Slide-down Navigation */}
+      {/* Mobile Left-to-Right Slide-Over Drawer */}
       <AnimatePresence>
         {mobileOpen ? (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-[var(--border-color)] bg-[var(--bg-primary)] lg:hidden"
-          >
-            <Container className="flex flex-col gap-2 py-4 text-sm font-medium">
-              <Link href={`/${locale}`} onClick={() => setMobileOpen(false)} className="py-1.5">
-                {t("nav.home")}
-              </Link>
-              <Link
-                href={`/${locale}/search?sort=latest`}
-                onClick={() => setMobileOpen(false)}
-                className="py-1.5"
-              >
-                {t("nav.latest")}
-              </Link>
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/${locale}/category/${cat.slug}`}
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-color)] bg-[var(--bg-primary)] shadow-xl"
+            >
+              <div className="flex h-14 items-center justify-between border-b border-[var(--border-color)] px-4">
+                <span className="font-editorial text-lg font-black tracking-tight text-[var(--text-primary)]">
+                  {t("brand.name")}
+                </span>
+                <button
+                  type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="py-1.5"
+                  aria-label="Close navigation"
+                  className="p-1.5 text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] cursor-pointer"
                 >
-                  {pickLocalizedName(cat, locale)}
-                </Link>
-              ))}
-              <div className="mt-2 border-t border-[var(--border-color)] pt-3 flex items-center gap-2">
-                {user ? (
-                  <>
-                    <Link href={`/${locale}/dashboard`} onClick={() => setMobileOpen(false)}>
-                      <Button variant="primary" size="sm">
-                        {t("nav.dashboard")}
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        logout();
-                        setMobileOpen(false);
-                      }}
-                    >
-                      {t("nav.signOut")}
-                    </Button>
-                  </>
-                ) : (
-                  <Link href={`/${locale}/login`} onClick={() => setMobileOpen(false)}>
-                    <Button variant="primary" size="sm">
-                      {t("nav.signIn")}
-                    </Button>
-                  </Link>
-                )}
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-            </Container>
-          </motion.div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {/* Search Field inside Hamburger Drawer */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const q = mobileSearch.trim();
+                    setMobileOpen(false);
+                    router.push(q ? `/${locale}/search?q=${encodeURIComponent(q)}` : `/${locale}/search`);
+                  }}
+                  className="flex items-center border border-[var(--border-color)] bg-[var(--bg-secondary)] focus-within:border-[#14232D] dark:focus-within:border-[#CFFF04]"
+                >
+                  <input
+                    type="search"
+                    value={mobileSearch}
+                    onChange={(e) => setMobileSearch(e.target.value)}
+                    placeholder={`${t("nav.search")}...`}
+                    className="w-full bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label={t("nav.search")}
+                    className="px-3 py-2 text-[var(--text-primary)] hover:opacity-75 cursor-pointer"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                </form>
+
+                {/* Navigation Links */}
+                <nav className="flex flex-col divide-y divide-[var(--border-color)] text-sm font-semibold">
+                  <Link
+                    href={`/${locale}`}
+                    onClick={() => setMobileOpen(false)}
+                    className="py-2.5 text-[var(--text-primary)]"
+                  >
+                    {t("nav.home")}
+                  </Link>
+                  <Link
+                    href={`/${locale}/search?sort=latest`}
+                    onClick={() => setMobileOpen(false)}
+                    className="py-2.5 text-[var(--text-primary)]"
+                  >
+                    {t("nav.latest")}
+                  </Link>
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/${locale}/category/${cat.slug}`}
+                      onClick={() => setMobileOpen(false)}
+                      className="py-2.5 text-[var(--text-primary)]"
+                    >
+                      {pickLocalizedName(cat, locale)}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+
+              {/* Drawer Footer: Locale, Theme & Account */}
+              <div className="border-t border-[var(--border-color)] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <LanguageSwitcher />
+                  <ThemeSwitcher />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {user ? (
+                    <>
+                      <Link href={`/${locale}/dashboard`} onClick={() => setMobileOpen(false)}>
+                        <Button variant="primary" size="sm">
+                          {t("nav.dashboard")}
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          logout();
+                          setMobileOpen(false);
+                        }}
+                      >
+                        {t("nav.signOut")}
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Link href={`/${locale}/register`} onClick={() => setMobileOpen(false)}>
+                        <Button variant="primary" size="sm">
+                          {t("auth.register")}
+                        </Button>
+                      </Link>
+                      <Link href={`/${locale}/login`} onClick={() => setMobileOpen(false)}>
+                        <Button variant="outline" size="sm">
+                          {t("nav.signIn")}
+                        </Button>
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </div>
         ) : null}
       </AnimatePresence>
     </header>

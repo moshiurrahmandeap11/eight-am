@@ -6,7 +6,7 @@
   --bg-primary: #ffffff;
   --bg-secondary: #f6f6f7;
   --bg-elevated: #ffffff;
-  --text-primary: #0a0a0a;
+  --text-primary: #202224;
   --text-secondary: #52525b;
   --border-color: #e4e4e7;
   --navy: #14232d;
@@ -43,10 +43,12 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Rich text editorial article typography */
+/* Rich text editorial article typography (BBC Reith Serif style: 18px, #202224) */
 .article-prose {
-  line-height: 1.75;
-  font-size: 1.0625rem;
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  line-height: 1.62;
+  font-size: 1.125rem;
+  color: var(--text-primary);
   max-width: 100%;
   overflow-wrap: anywhere;
   word-break: break-word;

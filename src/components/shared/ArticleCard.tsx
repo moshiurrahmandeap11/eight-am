@@ -64,6 +64,7 @@ export function ArticleCard({ article, variant = "default", className }: Article
               src={article.heroMedia.url}
               alt={alt}
               fill
+              priority={variant === "lead"}
               sizes={
                 variant === "lead"
                   ? "(max-width: 1024px) 100vw, 50vw"
