@@ -1,0 +1,283 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { Bookmark, Heart, Share2 } from "lucide-react";
+import { articleService } from "@/services/article.service";
+import { communityService } from "@/services/community.service";
+import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { ArticleCard } from "@/components/shared/ArticleCard";
+import { CommentTree } from "@/components/shared/CommentTree";
+import { formatNewsDate, pickLocalizedName, pickTranslation } from "@/lib/locale";
+import { usePermission } from "@/hooks/usePermission";
+import { getApiErrorMessage } from "@/lib/axios";
+
+export default function ArticlePage() {
+  const params = useParams<{ slug: string }>();
+  const locale = useLocale();
+  const router = useRouter();
+  const t = useTranslations("article");
+  const { user } = usePermission();
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["article", "public", params.slug],
+    queryFn: () => articleService.getPublicBySlug(params.slug),
+  });
+
+  useEffect(() => {
+    if (data?.redirectToSlug) {
+      router.replace(`/${locale}/articles/${data.redirectToSlug}`);
+    }
+  }, [data?.redirectToSlug, locale, router]);
+
+  if (isLoading) {
+    return (
+      <Container className="py-8 max-w-4xl">
+        <Skeleton className="h-10 w-3/4 mb-4" />
+        <Skeleton className="h-80 w-full mb-6" />
+        <Skeleton className="h-40 w-full" />
+      </Container>
+    );
+  }
+
+  const article = data?.article;
+  if (!article) {
+    return (
+      <Container className="py-12 text-center text-sm text-[var(--text-secondary)]">
+        Article not found.
+      </Container>
+    );
+  }
+
+  const tr = pickTranslation(article.translations, locale);
+  if (!tr) return null;
+
+  const alt =
+    locale === "ru"
+      ? article.heroMedia?.altTextRu || tr.headline
+      : article.heroMedia?.altTextEn || tr.headline;
+  const caption =
+    locale === "ru" ? article.heroMedia?.captionRu : article.heroMedia?.captionEn;
+
+  const handleReact = async () => {
+    if (!user) return toast.error(t("signInToComment"));
+    try {
+      const res = await communityService.toggleReaction({
+        targetType: "ARTICLE",
+        targetId: article.id,
+        reactionType: "LIKE",
+      });
+      toast.success(res.action === "removed" ? "Reaction removed" : "Liked");
+      refetch();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    }
+  };
+
+  const handleBookmark = async () => {
+    if (!user) return toast.error(t("signInToComment"));
+    try {
+      const res = await communityService.toggleBookmark(article.id);
+      toast.success(res.bookmarked ? "Saved to bookmarks" : "Removed from bookmarks");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: tr.headline, url }).catch(() => {});
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast.success("Canonical link copied");
+    }
+  };
+
+  return (
+    <Container className="py-8">
+      <div className="mx-auto max-w-3xl">
+        {/* Breadcrumb & Category */}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <Link href={`/${locale}`} className="hover:underline">
+            8AM NEWS
+          </Link>
+          <span>/</span>
+          {article.category ? (
+            <Link
+              href={`/${locale}/category/${article.category.slug}`}
+              className="font-semibold uppercase tracking-wider text-[#14232D] dark:text-[#CFFF04] hover:underline"
+            >
+              {pickLocalizedName(article.category, locale)}
+            </Link>
+          ) : null}
+        </div>
+
+        <h1 className="mt-3 font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[var(--text-primary)]">
+          {tr.headline}
+        </h1>
+        <p className="mt-3 text-base sm:text-lg text-[var(--text-secondary)]">{tr.standfirst}</p>
+
+        {/* Byline & Timing */}
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[var(--border-color)] py-3 text-xs text-[var(--text-secondary)]">
+          {article.primaryAuthor ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/${locale}/author/${article.primaryAuthor.id}`}
+                className="font-bold text-[var(--text-primary)] hover:underline"
+              >
+                {article.primaryAuthor.displayName}
+              </Link>
+              {article.primaryAuthor.isVerifiedContributor ? (
+                <Badge variant="lime">{t("verifiedContributor")}</Badge>
+              ) : null}
+            </div>
+          ) : null}
+          <span>
+            {t("published")}: {formatNewsDate(article.publishedAt, locale)}
+          </span>
+          {article.updatedAt && article.updatedAt !== article.publishedAt ? (
+            <span>
+              {t("updated")}: {formatNewsDate(article.updatedAt, locale)}
+            </span>
+          ) : null}
+          <span>
+            {tr.readingTimeMinutes} {t("minRead")}
+          </span>
+        </div>
+
+        {/* Hero Image */}
+        {article.heroMedia?.url ? (
+          <figure className="mt-6">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-secondary)]">
+              <Image
+                src={article.heroMedia.url}
+                alt={alt}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 768px"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-[var(--text-secondary)]">
+              <span>{caption}</span>
+              {article.heroMedia.creatorName || article.heroMedia.sourceLicence ? (
+                <span>
+                  {[article.heroMedia.creatorName, article.heroMedia.sourceLicence]
+                    .filter(Boolean)
+                    .join(" / ")}
+                </span>
+              ) : null}
+            </figcaption>
+          </figure>
+        ) : null}
+
+        {/* Engagement Bar */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleReact}>
+            <Heart className="h-4 w-4" />
+            <span>{data?.reactionCount ?? 0}</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleBookmark}>
+            <Bookmark className="h-4 w-4" />
+            <span>Bookmark</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleShare}>
+            <Share2 className="h-4 w-4" />
+            <span>Share</span>
+          </Button>
+        </div>
+
+        {/* Article Body */}
+        <div
+          className="article-prose mt-8 text-[var(--text-primary)]"
+          dangerouslySetInnerHTML={{ __html: tr.bodyHtml || "" }}
+        />
+
+        {/* Material Corrections */}
+        {article.versions && article.versions.length > 0 ? (
+          <div className="mt-8 border-l-4 border-[#14232D] bg-[var(--bg-secondary)] p-4 dark:border-[#CFFF04]">
+            <p className="text-xs font-bold uppercase tracking-wider">{t("correction")}</p>
+            {article.versions.map((v, i) => (
+              <p key={i} className="mt-1 text-sm text-[var(--text-secondary)]">
+                {formatNewsDate(v.createdAt, locale)}: {v.publicCorrectionNote}
+              </p>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Sources */}
+        {tr.sourcesNotes ? (
+          <div className="mt-8 border-t border-[var(--border-color)] pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              {t("sources")}
+            </h3>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--text-secondary)]">
+              {tr.sourcesNotes}
+            </p>
+          </div>
+        ) : null}
+
+        {/* Tags */}
+        {article.tags && article.tags.length > 0 ? (
+          <div className="mt-6 flex flex-wrap gap-2">
+            {article.tags.map(({ tag }) => (
+              <Link key={tag.id} href={`/${locale}/search?tag=${tag.slug}`}>
+                <Badge variant="outline">{pickLocalizedName(tag, locale)}</Badge>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Author Card */}
+        {article.primaryAuthor ? (
+          <div className="mt-8 border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Link
+                  href={`/${locale}/author/${article.primaryAuthor.id}`}
+                  className="font-editorial text-lg font-bold hover:underline"
+                >
+                  {article.primaryAuthor.displayName}
+                </Link>
+                {article.primaryAuthor.profile?.roleTitle ? (
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {article.primaryAuthor.profile.roleTitle}
+                  </p>
+                ) : null}
+              </div>
+              <Link href={`/${locale}/author/${article.primaryAuthor.id}`}>
+                <Button variant="outline" size="sm">
+                  View Portfolio
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Comments Tree */}
+        <CommentTree articleId={article.id} commentsEnabled={article.commentsEnabled} />
+
+        {/* Related Stories */}
+        {data?.relatedStories && data.relatedStories.length > 0 ? (
+          <section className="mt-12 border-t border-[var(--border-color)] pt-8">
+            <h2 className="mb-4 font-editorial text-xl font-bold">{t("relatedStories")}</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              {data.relatedStories.map((rel) => (
+                <ArticleCard key={rel.id} article={rel} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </Container>
+  );
+}
