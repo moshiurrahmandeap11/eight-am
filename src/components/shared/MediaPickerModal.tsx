@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Tabs } from "@/components/ui/Tabs";
+import { ImageDropzone } from "@/components/shared/ImageDropzone";
 import { uploadService } from "@/services/upload.service";
 import { getApiErrorMessage } from "@/lib/axios";
 import { MediaItem } from "@/types";
@@ -47,6 +48,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPickerModal
     onSuccess: (media) => {
       toast.success("Image uploaded");
       queryClient.invalidateQueries({ queryKey: ["media", "library"] });
+      setFile(null);
       onSelect(media);
       onClose();
     },
@@ -95,22 +97,21 @@ export function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPickerModal
         </div>
       ) : (
         <div className="space-y-3">
-          <Input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            label="Image File (Max 10MB)"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-          />
+          <ImageDropzone value={file} onChange={setFile} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               label="Alt Text (English)"
               value={altTextEn}
               onChange={(e) => setAltTextEn(e.target.value)}
+              translateDirection="EN_TO_RU"
+              onTranslated={(ru) => setAltTextRu(ru)}
             />
             <Input
               label="Alt Text (Russian)"
               value={altTextRu}
               onChange={(e) => setAltTextRu(e.target.value)}
+              translateDirection="RU_TO_EN"
+              onTranslated={(en) => setAltTextEn(en)}
             />
             <Input
               label="Photographer / Creator"
