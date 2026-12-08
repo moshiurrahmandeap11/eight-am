@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { Bookmark, Heart, Share2 } from "lucide-react";
 import { articleService } from "@/services/article.service";
@@ -14,9 +14,8 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { ArticleCard } from "@/components/shared/ArticleCard";
 import { CommentTree } from "@/components/shared/CommentTree";
-import { formatNewsDate, pickLocalizedName, pickTranslation } from "@/lib/locale";
+import { formatNewsDate, formatRelativeNewsTime, pickLocalizedName, pickTranslation } from "@/lib/locale";
 import { usePermission } from "@/hooks/usePermission";
 import { getApiErrorMessage } from "@/lib/axios";
 
@@ -26,9 +25,12 @@ export default function ArticlePage() {
   const router = useRouter();
   const t = useTranslations("article");
   const { user } = usePermission();
+  const queryClient = useQueryClient();
+  const [highlightEngagement, setHighlightEngagement] = useState(false);
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ["article", "public", params.slug],
+  const queryKey = ["article", "public", params.slug];
+  const { data, isLoading } = useQuery({
+    queryKey,
     queryFn: () => articleService.getPublicBySlug(params.slug),
   });
 
@@ -37,6 +39,47 @@ export default function ArticlePage() {
       router.replace(`/${locale}/articles/${data.redirectToSlug}`);
     }
   }, [data?.redirectToSlug, locale, router]);
+
+  // Live SSE subscription for reactions & comments on this article
+  const articleId = data?.article?.id;
+  useEffect(() => {
+    if (!articleId) return;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5362/api/v1";
+    const es = new EventSource(`${apiBase}/events/articles/${articleId}`);
+
+    es.addEventListener("reaction_updated", (e) => {
+      try {
+        const payload = JSON.parse((e as MessageEvent).data) as { total: number };
+        queryClient.setQueryData(queryKey, (old: any) =>
+          old ? { ...old, reactionCount: payload.total } : old
+        );
+      } catch {}
+    });
+
+    es.addEventListener("comment_updated", () => {
+      queryClient.invalidateQueries({ queryKey: ["comments", articleId] });
+    });
+
+    return () => {
+      es.close();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [articleId, queryClient]);
+
+  useEffect(() => {
+    if (!articleId || typeof window === "undefined") return;
+    if (window.location.hash === "#article-engagement") {
+      const timer = setTimeout(() => {
+        const el = document.getElementById("article-engagement");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setHighlightEngagement(true);
+          setTimeout(() => setHighlightEngagement(false), 2500);
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [articleId]);
 
   if (isLoading) {
     return (
@@ -69,15 +112,22 @@ export default function ArticlePage() {
 
   const handleReact = async () => {
     if (!user) return toast.error(t("signInToComment"));
+    const prevData = queryClient.getQueryData<any>(queryKey);
+    // Optimistic 0ms UI update
+    queryClient.setQueryData(queryKey, (old: any) =>
+      old ? { ...old, reactionCount: (old.reactionCount ?? 0) + 1 } : old
+    );
     try {
       const res = await communityService.toggleReaction({
         targetType: "ARTICLE",
         targetId: article.id,
         reactionType: "LIKE",
       });
-      toast.success(res.action === "removed" ? "Reaction removed" : "Liked");
-      refetch();
+      queryClient.setQueryData(queryKey, (old: any) =>
+        old ? { ...old, reactionCount: res.total } : old
+      );
     } catch (err) {
+      queryClient.setQueryData(queryKey, prevData);
       toast.error(getApiErrorMessage(err));
     }
   };
@@ -181,7 +231,12 @@ export default function ArticlePage() {
         ) : null}
 
         {/* Engagement Bar */}
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div
+          id="article-engagement"
+          className={`mt-6 flex flex-wrap items-center gap-2 rounded p-1 transition-all ${
+            highlightEngagement ? "ring-2 ring-[#CFFF04] bg-[#CFFF04]/10" : ""
+          }`}
+        >
           <Button variant="outline" size="sm" onClick={handleReact}>
             <Heart className="h-4 w-4" />
             <span>{data?.reactionCount ?? 0}</span>
@@ -266,14 +321,75 @@ export default function ArticlePage() {
         {/* Comments Tree */}
         <CommentTree articleId={article.id} commentsEnabled={article.commentsEnabled} />
 
-        {/* Related Stories */}
+        {/* BBC-style Related (3-column text links) */}
         {data?.relatedStories && data.relatedStories.length > 0 ? (
-          <section className="mt-12 border-t border-[var(--border-color)] pt-8">
-            <h2 className="mb-4 font-editorial text-xl font-bold">{t("relatedStories")}</h2>
+          <section className="mt-12 border-t-2 border-[var(--text-primary)] pt-3">
+            <h2 className="mb-5 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              {t("relatedStories")}
+            </h2>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {data.relatedStories.map((rel) => (
-                <ArticleCard key={rel.id} article={rel} />
-              ))}
+              {data.relatedStories.map((rel) => {
+                const relTr = pickTranslation(rel.translations, locale);
+                if (!relTr) return null;
+                return (
+                  <Link
+                    key={rel.id}
+                    href={`/${locale}/articles/${rel.slug}`}
+                    className="group block"
+                  >
+                    <h3 className="font-editorial text-base font-bold leading-snug text-[var(--text-primary)] group-hover:underline">
+                      {relTr.headline}
+                    </h3>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {/* BBC-style More from 8AM NEWS (horizontal rows: time | headline+standfirst | image) */}
+        {data?.moreFromEightAm && data.moreFromEightAm.length > 0 ? (
+          <section className="mt-10 border-t-2 border-[var(--text-primary)] pt-3">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              {t("moreFromEightAm")}
+            </h2>
+            <div className="divide-y divide-[var(--border-color)]">
+              {data.moreFromEightAm.map((item) => {
+                const itemTr = pickTranslation(item.translations, locale);
+                if (!itemTr) return null;
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/${locale}/articles/${item.slug}`}
+                    className="group grid grid-cols-1 gap-4 py-5 sm:grid-cols-12 sm:items-start"
+                  >
+                    <span className="text-xs text-[var(--text-secondary)] sm:col-span-2 sm:pt-1">
+                      {formatRelativeNewsTime(item.publishedAt, locale)}
+                    </span>
+                    <div className="sm:col-span-6">
+                      <h3 className="font-editorial text-lg sm:text-xl font-bold leading-snug text-[var(--text-primary)] group-hover:underline">
+                        {itemTr.headline}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {itemTr.standfirst}
+                      </p>
+                    </div>
+                    <div className="sm:col-span-4">
+                      {item.heroMedia?.url ? (
+                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-secondary)]">
+                          <Image
+                            src={item.heroMedia.url}
+                            alt={itemTr.headline}
+                            fill
+                            sizes="(max-width: 640px) 100vw, 240px"
+                            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         ) : null}
