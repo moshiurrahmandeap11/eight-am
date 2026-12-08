@@ -16,6 +16,7 @@ export const articleService = {
         visibleCommentCount?: number;
         reactionCount?: number;
         relatedStories?: Article[];
+        moreFromEightAm?: Article[];
         redirectToSlug?: string;
       }>
     >(`/articles/public/${slug}`);
@@ -36,6 +37,26 @@ export const articleService = {
     return data.data;
   },
 
+  translateContent: async (payload: {
+    fromLocale: "EN" | "RU";
+    toLocale: "EN" | "RU";
+    headline: string;
+    standfirst: string;
+    bodyHtml: string;
+    sourcesNotes?: string | null;
+  }) => {
+    const { data } = await axiosInstance.post<
+      ApiResponse<{
+        locale: "EN" | "RU";
+        headline: string;
+        standfirst: string;
+        bodyHtml: string;
+        sourcesNotes: string | null;
+      }>
+    >("/articles/translate", payload);
+    return data.data;
+  },
+
   createDraft: async (payload: Record<string, unknown>) => {
     const { data } = await axiosInstance.post<ApiResponse<Article>>("/articles", payload);
     return data.data;
@@ -48,6 +69,13 @@ export const articleService = {
 
   submitArticle: async (id: string) => {
     const { data } = await axiosInstance.post<ApiResponse<Article>>(`/articles/${id}/submit`);
+    return data.data;
+  },
+
+  deleteArticle: async (id: string) => {
+    const { data } = await axiosInstance.delete<ApiResponse<{ deleted: boolean }>>(
+      `/articles/${id}`
+    );
     return data.data;
   },
 
