@@ -1,0 +1,75 @@
+{
+  "brand": {
+    "name": "8AM NEWS",
+    "tagline": "The World, Through Student Journalism."
+  },
+  "nav": {
+    "home": "Home",
+    "latest": "Latest",
+    "search": "Search",
+    "signIn": "Sign In",
+    "dashboard": "Dashboard",
+    "newsroom": "Newsroom",
+    "admin": "Admin",
+    "signOut": "Sign Out"
+  },
+  "home": {
+    "breaking": "BREAKING",
+    "leadStory": "Lead Story",
+    "topStories": "Top Stories",
+    "editorsPicks": "Editor's Picks",
+    "mostRead": "Most Read (Last 7 Days)",
+    "photoStories": "Photo Stories",
+    "latestNews": "Latest News",
+    "loadMore": "Load More Articles",
+    "noStories": "No published stories available yet."
+  },
+  "article": {
+    "published": "Published",
+    "updated": "Updated",
+    "minRead": "min read (est.)",
+    "sources": "Sources & References",
+    "correction": "Correction Note",
+    "relatedStories": "Related Stories",
+    "verifiedContributor": "Verified Contributor",
+    "comments": "Comments",
+    "sortNewest": "Newest",
+    "sortMostLiked": "Most Liked",
+    "writeComment": "Write a comment...",
+    "reply": "Reply",
+    "edit": "Edit",
+    "delete": "Delete",
+    "report": "Report",
+    "post": "Post",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edited": "Edited",
+    "signInToComment": "Sign in to comment, react, or bookmark.",
+    "commentsClosed": "Comments are closed for this article."
+  },
+  "auth": {
+    "loginTitle": "Sign in to 8AM NEWS",
+    "registerTitle": "Create your 8AM NEWS account",
+    "email": "Email address",
+    "password": "Password",
+    "displayName": "Display name",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signIn": "Sign In",
+    "register": "Create Account",
+    "mfaTitle": "Two-Factor Verification",
+    "mfaCode": "6-digit authenticator code",
+    "verify": "Verify"
+  },
+  "footer": {
+    "about": "About",
+    "contact": "Contact",
+    "editorialPolicy": "Editorial Policy",
+    "corrections": "Corrections",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "commentPolicy": "Comment Policy",
+    "copyright": "8AM NEWS. All rights reserved."
+  }
+}
