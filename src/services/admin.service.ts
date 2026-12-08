@@ -2,6 +2,18 @@ import { axiosInstance } from "@/lib/axios";
 import { ApiResponse } from "@/types";
 
 export const adminService = {
+  translateText: async (payload: {
+    text: string;
+    fromLocale: "EN" | "RU";
+    toLocale: "EN" | "RU";
+  }) => {
+    const { data } = await axiosInstance.post<ApiResponse<{ translatedText: string }>>(
+      "/admin/translate",
+      payload
+    );
+    return data.data.translatedText;
+  },
+
   getPolicyPage: async (slug: string) => {
     const { data } = await axiosInstance.get<
       ApiResponse<{ slug: string; titleEn: string; titleRu: string; bodyHtmlEn: string; bodyHtmlRu: string; updatedAt: string }>
