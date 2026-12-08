@@ -103,4 +103,9 @@ export const communityService = {
     const { data } = await axiosInstance.patch<ApiResponse<null>>("/notifications/read-all");
     return data;
   },
+
+  markNotificationRead: async (id: string) => {
+    const { data } = await axiosInstance.patch<ApiResponse<null>>(`/notifications/${id}/read`);
+    return data;
+  },
 };
