@@ -15,7 +15,7 @@ export default function AdminSettingsPage() {
     queryFn: () => adminService.getPublicSettings(),
   });
 
-  const [siteTitle, setSiteTitle] = useState("8AM NEWS");
+  const [siteTitle, setSiteTitle] = useState("STNN reports");
   const [timezone, setTimezone] = useState("Asia/Dhaka");
   const [policySlug, setPolicySlug] = useState("about");
   const [titleEn, setTitleEn] = useState("");
@@ -25,7 +25,7 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     if (settings) {
-      setSiteTitle(settings.siteTitle || "8AM NEWS");
+      setSiteTitle(settings.siteTitle || "STNN reports");
       setTimezone(settings.timezone || "Asia/Dhaka");
     }
   }, [settings]);
