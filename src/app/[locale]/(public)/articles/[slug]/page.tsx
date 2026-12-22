@@ -46,7 +46,7 @@ export async function generateMetadata({
       url: canonicalUrl,
       title,
       description,
-      siteName: "8AM NEWS",
+      siteName: "STNN reports",
       locale: locale === "ru" ? "ru_RU" : "en_US",
       publishedTime: article.publishedAt || undefined,
       modifiedTime: article.updatedAt || article.publishedAt || undefined,
@@ -114,7 +114,7 @@ export default async function ArticlePage({
               ],
               publisher: {
                 "@type": "NewsMediaOrganization",
-                name: "8AM NEWS",
+                name: "STNN reports",
                 url: SITE_URL,
               },
               ...(article.category
@@ -127,7 +127,7 @@ export default async function ArticlePage({
                 {
                   "@type": "ListItem",
                   position: 1,
-                  name: "8AM NEWS",
+                  name: "STNN reports",
                   item: `${SITE_URL}/${locale}`,
                 },
                 ...(article.category
