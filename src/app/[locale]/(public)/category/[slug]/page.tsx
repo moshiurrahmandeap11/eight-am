@@ -22,7 +22,7 @@ export async function generateMetadata({
   const name = pickLocalizedName(payload.category, locale);
   const desc =
     (locale === "ru" ? payload.category.descriptionRu : payload.category.descriptionEn) ||
-    `${name} news and student journalism on 8AM NEWS.`;
+    `${name} news and student journalism on STNN reports.`;
 
   return {
     title: name,
@@ -31,9 +31,9 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       url: `${SITE_URL}/${locale}/category/${slug}`,
-      title: `${name} | 8AM NEWS`,
+      title: `${name} | STNN reports`,
       description: desc,
-      siteName: "8AM NEWS",
+      siteName: "STNN reports",
     },
   };
 }
@@ -50,11 +50,11 @@ export default async function CategoryPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${name} — 8AM NEWS`,
+    name: `${name} — STNN reports`,
     url: `${SITE_URL}/${locale}/category/${slug}`,
     isPartOf: {
       "@type": "WebSite",
-      name: "8AM NEWS",
+      name: "STNN reports",
       url: `${SITE_URL}/${locale}`,
     },
   };
