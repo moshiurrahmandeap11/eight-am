@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "8AM NEWS",
+    "name": "STNN reports",
     "tagline": "Мир глазами студенческой журналистики."
   },
   "nav": {
@@ -31,7 +31,7 @@
     "sources": "Источники и ссылки",
     "correction": "Примечание об исправлении",
     "relatedStories": "По теме",
-    "moreFromEightAm": "Ещё от 8AM NEWS",
+    "moreFromEightAm": "Ещё от STNN reports",
     "verifiedContributor": "Проверенный автор",
     "comments": "Комментарии",
     "sortNewest": "Сначала новые",
@@ -49,8 +49,8 @@
     "commentsClosed": "Комментарии к этой статье закрыты."
   },
   "auth": {
-    "loginTitle": "Вход в 8AM NEWS",
-    "registerTitle": "Регистрация в 8AM NEWS",
+    "loginTitle": "Вход в STNN reports",
+    "registerTitle": "Регистрация в STNN reports",
     "email": "Электронная почта",
     "password": "Пароль",
     "displayName": "Отображаемое имя",
@@ -71,7 +71,7 @@
     "privacy": "Конфиденциальность",
     "terms": "Условия",
     "commentPolicy": "Правила комментариев",
-    "copyright": "8AM NEWS. Все права защищены."
+    "copyright": "STNN reports. Все права защищены."
   },
   "dashboard": {
     "studio": "Студия",
