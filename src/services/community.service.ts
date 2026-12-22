@@ -13,6 +13,8 @@ export const communityService = {
     articleId: string;
     parentCommentId?: string | null;
     body: string;
+    guestName?: string;
+    guestEmail?: string;
   }) => {
     const { data } = await axiosInstance.post<ApiResponse<CommentItem>>("/comments", payload);
     return data.data;

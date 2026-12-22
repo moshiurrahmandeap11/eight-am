@@ -137,18 +137,19 @@ export interface Article {
 export interface CommentItem {
   id: string;
   articleId: string;
-  userId: string;
+  userId?: string | null;
+  guestName?: string | null;
   parentCommentId?: string | null;
   body: string;
   status: "VISIBLE" | "PENDING" | "HIDDEN" | "REMOVED";
   isEdited: boolean;
   createdAt: string;
   likeCount?: number;
-  user: {
+  user?: {
     id: string;
     displayName: string;
     isVerifiedContributor?: boolean;
-  };
+  } | null;
 }
 
 export interface ApiResponse<T> {

@@ -20,14 +20,15 @@ interface TargetCommentPreview {
   body: string;
   status: string;
   articleId: string;
+  guestName?: string | null;
   createdAt: string;
-  user: {
+  user?: {
     id: string;
     displayName: string;
     email: string;
     status: string;
     warningCount: number;
-  };
+  } | null;
   article: { slug: string };
 }
 
@@ -197,18 +198,27 @@ export default function ModerationPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-[var(--text-primary)]">
-                        {rep.targetComment.user.displayName}
+                        {rep.targetComment.user?.displayName || rep.targetComment.guestName || "Guest"}
                       </span>
-                      <span className="text-[var(--text-secondary)]">
-                        ({rep.targetComment.user.email})
-                      </span>
-                      <Badge variant="outline">Comment: {rep.targetComment.status}</Badge>
-                      <Badge variant="outline">
-                        Warnings: {rep.targetComment.user.warningCount}
-                      </Badge>
-                      {rep.targetComment.user.status !== "ACTIVE" ? (
-                        <Badge variant="navy">{rep.targetComment.user.status}</Badge>
-                      ) : null}
+                      {rep.targetComment.user ? (
+                        <>
+                          <span className="text-[var(--text-secondary)]">
+                            ({rep.targetComment.user.email})
+                          </span>
+                          <Badge variant="outline">Comment: {rep.targetComment.status}</Badge>
+                          <Badge variant="outline">
+                            Warnings: {rep.targetComment.user.warningCount}
+                          </Badge>
+                          {rep.targetComment.user.status !== "ACTIVE" ? (
+                            <Badge variant="navy">{rep.targetComment.user.status}</Badge>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          <Badge variant="outline">Guest</Badge>
+                          <Badge variant="outline">Comment: {rep.targetComment.status}</Badge>
+                        </>
+                      )}
                     </div>
                     <Link
                       href={`/${locale}/articles/${rep.targetComment.article.slug}#comment-${rep.targetComment.id}`}
@@ -239,7 +249,11 @@ export default function ModerationPage() {
           <div className="space-y-4">
             {activeReport.targetComment ? (
               <div className="border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-xs">
-                <p className="font-bold">{activeReport.targetComment.user.displayName}</p>
+                <p className="font-bold">
+                  {activeReport.targetComment.user?.displayName ||
+                    activeReport.targetComment.guestName ||
+                    "Guest"}
+                </p>
                 <p className="mt-1 text-sm text-[var(--text-primary)]">
                   “{activeReport.targetComment.body}”
                 </p>

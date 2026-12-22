@@ -66,8 +66,9 @@ function CommentBranch({
   const [editText, setEditText] = useState(node.body);
   const [submitting, setSubmitting] = useState(false);
 
-  const isOwner = user?.id === node.userId;
+  const isOwner = Boolean(user?.id && node.userId && user.id === node.userId);
   const isModerator = can("comment:moderate");
+  const authorName = node.user?.displayName || node.guestName || "Guest";
 
   const handleReply = async () => {
     if (!replyText.trim()) return;
@@ -137,9 +138,11 @@ function CommentBranch({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[var(--text-primary)]">{node.user.displayName}</span>
-            {node.user.isVerifiedContributor ? (
+            <span className="font-bold text-[var(--text-primary)]">{authorName}</span>
+            {node.user?.isVerifiedContributor ? (
               <Badge variant="lime">{t("verifiedContributor")}</Badge>
+            ) : !node.user ? (
+              <Badge variant="outline">Guest</Badge>
             ) : null}
             {node.isEdited ? (
               <span className="text-[11px] text-[var(--text-secondary)]">({t("edited")})</span>
@@ -181,7 +184,7 @@ function CommentBranch({
             <span>{node.likeCount ?? 0}</span>
           </button>
 
-          {user && depth < 2 ? (
+          {depth < 2 ? (
             <button
               type="button"
               onClick={() => setReplyOpen((p) => !p)}
@@ -287,6 +290,8 @@ export function CommentTree({
   const queryClient = useQueryClient();
   const [sort, setSort] = useState<"newest" | "most_liked">("newest");
   const [rootComment, setRootComment] = useState("");
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
   const [reportTargetId, setReportTargetId] = useState<string | null>(null);
   const [reportReason, setReportReason] = useState("SPAM");
   const [reportDetails, setReportDetails] = useState("");
@@ -320,33 +325,38 @@ export function CommentTree({
   };
 
   const postMutation = useMutation({
-    mutationFn: (payload: { parentCommentId?: string | null; body: string }) =>
-      communityService.postComment({ articleId, ...payload }),
+    mutationFn: (payload: {
+      parentCommentId?: string | null;
+      body: string;
+      guestName?: string;
+      guestEmail?: string;
+    }) => communityService.postComment({ articleId, ...payload }),
     onMutate: async (payload) => {
       if (!payload.parentCommentId) setRootComment("");
       await queryClient.cancelQueries({ queryKey: ["comments", articleId, sort] });
       const prev = queryClient.getQueryData<any>(["comments", articleId, sort]);
-      if (user) {
-        const optimisticItem: CommentItem = {
-          id: `temp-${Date.now()}`,
-          articleId,
-          userId: user.id,
-          parentCommentId: payload.parentCommentId ?? null,
-          body: payload.body,
-          status: "VISIBLE",
-          isEdited: false,
-          createdAt: new Date().toISOString(),
-          likeCount: 0,
-          user: {
-            id: user.id,
-            displayName: user.displayName,
-            isVerifiedContributor: user.isVerifiedContributor,
-          },
-        };
-        queryClient.setQueryData(["comments", articleId, sort], (old: any) =>
-          old ? { ...old, items: [optimisticItem, ...(old.items || [])] } : old
-        );
-      }
+      const optimisticItem: CommentItem = {
+        id: `temp-${Date.now()}`,
+        articleId,
+        userId: user?.id ?? null,
+        guestName: user ? null : payload.guestName || guestName.trim() || "Guest",
+        parentCommentId: payload.parentCommentId ?? null,
+        body: payload.body,
+        status: "VISIBLE",
+        isEdited: false,
+        createdAt: new Date().toISOString(),
+        likeCount: 0,
+        user: user
+          ? {
+              id: user.id,
+              displayName: user.displayName,
+              isVerifiedContributor: user.isVerifiedContributor,
+            }
+          : null,
+      };
+      queryClient.setQueryData(["comments", articleId, sort], (old: any) =>
+        old ? { ...old, items: [optimisticItem, ...(old.items || [])] } : old
+      );
       return { prev };
     },
     onError: (err, _vars, ctx) => {
@@ -398,8 +408,28 @@ export function CommentTree({
         <p className="mt-4 border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-sm text-[var(--text-secondary)]">
           {t("commentsClosed")}
         </p>
-      ) : user ? (
-        <div className="mt-4 space-y-2">
+      ) : (
+        <div className="mt-4 space-y-2.5">
+          {!user ? (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <input
+                type="text"
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                placeholder="Your name *"
+                maxLength={60}
+                className="w-full border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm focus:border-[#14232D] focus:outline-none dark:focus:border-[#CFFF04]"
+              />
+              <input
+                type="email"
+                value={guestEmail}
+                onChange={(e) => setGuestEmail(e.target.value)}
+                placeholder="Email (optional, not published)"
+                maxLength={120}
+                className="w-full border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm focus:border-[#14232D] focus:outline-none dark:focus:border-[#CFFF04]"
+              />
+            </div>
+          ) : null}
           <textarea
             value={rootComment}
             onChange={(e) => setRootComment(e.target.value)}
@@ -413,19 +443,26 @@ export function CommentTree({
               size="sm"
               isLoading={postMutation.isPending}
               onClick={() => {
-                if (rootComment.trim()) {
-                  postMutation.mutate({ body: rootComment.trim() });
+                if (!rootComment.trim()) return;
+                if (!user && guestName.trim().length < 2) {
+                  toast.error("Please enter your name (at least 2 characters)");
+                  return;
                 }
+                postMutation.mutate({
+                  body: rootComment.trim(),
+                  ...(!user
+                    ? {
+                        guestName: guestName.trim(),
+                        ...(guestEmail.trim() ? { guestEmail: guestEmail.trim() } : {}),
+                      }
+                    : {}),
+                });
               }}
             >
               {t("post")}
             </Button>
           </div>
         </div>
-      ) : (
-        <p className="mt-4 border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-sm text-[var(--text-secondary)]">
-          {t("signInToComment")}
-        </p>
       )}
 
       <div className="mt-6 space-y-3">
@@ -440,7 +477,20 @@ export function CommentTree({
               articleId={articleId}
               highlightedCommentId={highlightedCommentId}
               onReplySubmit={async (parentCommentId, body) => {
-                await postMutation.mutateAsync({ parentCommentId, body });
+                if (!user && guestName.trim().length < 2) {
+                  toast.error("Please enter your name in the comment box above first");
+                  throw new Error("Guest name required");
+                }
+                await postMutation.mutateAsync({
+                  parentCommentId,
+                  body,
+                  ...(!user
+                    ? {
+                        guestName: guestName.trim(),
+                        ...(guestEmail.trim() ? { guestEmail: guestEmail.trim() } : {}),
+                      }
+                    : {}),
+                });
               }}
               onReportClick={(id) => setReportTargetId(id)}
               onRefresh={refreshComments}
