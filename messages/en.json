@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "8AM NEWS",
+    "name": "STNN reports",
     "tagline": "The World, Through Student Journalism."
   },
   "nav": {
@@ -31,7 +31,7 @@
     "sources": "Sources & References",
     "correction": "Correction Note",
     "relatedStories": "Related",
-    "moreFromEightAm": "More from 8AM NEWS",
+    "moreFromEightAm": "More from STNN reports",
     "verifiedContributor": "Verified Contributor",
     "comments": "Comments",
     "sortNewest": "Newest",
@@ -49,8 +49,8 @@
     "commentsClosed": "Comments are closed for this article."
   },
   "auth": {
-    "loginTitle": "Sign in to 8AM NEWS",
-    "registerTitle": "Create your 8AM NEWS account",
+    "loginTitle": "Sign in to STNN reports",
+    "registerTitle": "Create your STNN reports account",
     "email": "Email address",
     "password": "Password",
     "displayName": "Display name",
@@ -71,7 +71,7 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Use",
     "commentPolicy": "Comment Policy",
-    "copyright": "8AM NEWS. All rights reserved."
+    "copyright": "STNN reports. All rights reserved."
   },
   "dashboard": {
     "studio": "Studio",
