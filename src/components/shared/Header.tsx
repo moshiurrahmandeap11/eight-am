@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -53,9 +54,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-primary)]">
       {/* Top Masthead Bar (Left logo, centered wide search on desktop, right controls) */}
-      <Container className="flex h-14 items-center justify-between gap-3 sm:h-16 lg:grid lg:grid-cols-12">
-        {/* Left: Mobile hamburger + 8AM NEWS Masthead */}
-        <div className="flex items-center gap-2 lg:col-span-3">
+      <Container className="flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6">
+        {/* Left: Mobile hamburger + Brand Logo */}
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
@@ -66,12 +67,17 @@ export function Header() {
           </button>
           <Link
             href={`/${locale}`}
-            className="flex items-center"
-            aria-label={t("brand.name")}
+            className="flex shrink-0 items-center dark:bg-white dark:px-1.5 dark:py-0.5"
+            aria-label="STNN reports"
           >
-            <span className="font-editorial text-xl font-black tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              {t("brand.name")}
-            </span>
+            <Image
+              src="/logo.jpg"
+              alt="STNN reports"
+              width={2000}
+              height={666}
+              priority
+              className="h-7 w-auto object-contain sm:h-8"
+            />
           </Link>
         </div>
 
@@ -82,7 +88,7 @@ export function Header() {
             const q = mobileSearch.trim();
             router.push(q ? `/${locale}/search?q=${encodeURIComponent(q)}` : `/${locale}/search`);
           }}
-          className="hidden lg:flex lg:col-span-6 lg:mx-auto lg:w-full lg:max-w-lg items-center border border-[var(--border-color)] bg-[var(--bg-secondary)] focus-within:border-[#14232D] dark:focus-within:border-[#CFFF04]"
+          className="hidden lg:flex lg:mx-auto lg:w-full lg:max-w-md xl:max-w-lg min-w-0 items-center border border-[var(--border-color)] bg-[var(--bg-secondary)] focus-within:border-[#14232D] dark:focus-within:border-[#CFFF04]"
         >
           <input
             type="search"
@@ -101,14 +107,14 @@ export function Header() {
         </form>
 
         {/* Right: Locale, Theme & Profile/Auth */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:col-span-3 lg:justify-self-end">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <Link
             href={`/${locale}/search`}
             aria-label={t("nav.search")}
-            className="hidden sm:inline-flex lg:hidden h-8 items-center gap-1.5 border border-[var(--border-color)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+            className="hidden sm:inline-flex lg:hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[var(--border-color)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
           >
             <Search className="h-3.5 w-3.5" />
-            <span>{t("nav.search")}</span>
+            <span className="hidden md:inline">{t("nav.search")}</span>
           </Link>
 
           <div className="hidden sm:flex items-center gap-2">
@@ -198,14 +204,14 @@ export function Header() {
               </AnimatePresence>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5">
-              <Link href={`/${locale}/register`} className="hidden sm:inline-flex">
-                <Button variant="primary" size="sm">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link href={`/${locale}/register`} className="hidden sm:inline-flex shrink-0">
+                <Button variant="primary" size="sm" className="whitespace-nowrap">
                   {t("auth.register")}
                 </Button>
               </Link>
-              <Link href={`/${locale}/login`}>
-                <Button variant="ghost" size="sm">
+              <Link href={`/${locale}/login`} className="shrink-0">
+                <Button variant="ghost" size="sm" className="whitespace-nowrap">
                   {t("nav.signIn")}
                 </Button>
               </Link>
@@ -219,7 +225,8 @@ export function Header() {
         aria-label="Main sections"
         className="hidden border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:block"
       >
-        <Container className="flex items-center justify-center gap-6 overflow-x-auto text-[13px] font-semibold">
+        <Container className="overflow-x-auto">
+          <div className="mx-auto flex w-max min-w-full items-center justify-center gap-6 text-[13px] font-semibold">
           {[
             { href: `/${locale}`, label: t("nav.home"), active: pathname === `/${locale}` },
             {
@@ -245,7 +252,7 @@ export function Header() {
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <span>{tab.label}</span>
+              <span className="relative z-10">{tab.label}</span>
               {tab.active ? (
                 <motion.span
                   layoutId="header-nav-underline"
@@ -255,6 +262,7 @@ export function Header() {
               ) : null}
             </Link>
           ))}
+          </div>
         </Container>
       </nav>
 
@@ -278,9 +286,20 @@ export function Header() {
               className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-color)] bg-[var(--bg-primary)] shadow-xl"
             >
               <div className="flex h-14 items-center justify-between border-b border-[var(--border-color)] px-4">
-                <span className="font-editorial text-lg font-black tracking-tight text-[var(--text-primary)]">
-                  {t("brand.name")}
-                </span>
+                <Link
+                  href={`/${locale}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center dark:bg-white dark:px-1.5 dark:py-0.5"
+                  aria-label="STNN reports"
+                >
+                  <Image
+                    src="/logo.jpg"
+                    alt="STNN reports"
+                    width={2000}
+                    height={666}
+                    className="h-6 w-auto object-contain"
+                  />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}

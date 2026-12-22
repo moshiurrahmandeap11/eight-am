@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -142,8 +143,14 @@ export function DashboardSidebar({
     >
       <div className="flex h-14 items-center border-b border-[var(--border-color)] px-5">
         <Link href={`/${locale}/dashboard`} onClick={onNavigate} className="flex items-center gap-2">
-          <span className="font-editorial text-lg font-black tracking-tight text-[var(--text-primary)]">
-            8AM NEWS
+          <span className="flex items-center dark:bg-white dark:px-1 dark:py-0.5">
+            <Image
+              src="/logo.jpg"
+              alt="STNN reports"
+              width={2000}
+              height={666}
+              className="h-5 w-auto object-contain"
+            />
           </span>
           <span className="bg-[#14232D] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#CFFF04]">
             {t("studio")}
