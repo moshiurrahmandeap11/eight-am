@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const settings = await fetchSeoApi<PublicSettings>("/admin/settings/public", 300);
-  const siteTitle = settings?.siteTitle || "8AM NEWS";
+  const siteTitle = settings?.siteTitle || "STNN reports";
   const tagline =
     locale === "ru"
       ? settings?.taglineRu || "Мир глазами студенческой журналистики."
@@ -44,7 +44,7 @@ export async function generateMetadata({
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const settings = await fetchSeoApi<PublicSettings>("/admin/settings/public", 300);
-  const siteTitle = settings?.siteTitle || "8AM NEWS";
+  const siteTitle = settings?.siteTitle || "STNN reports";
 
   const jsonLd = {
     "@context": "https://schema.org",
