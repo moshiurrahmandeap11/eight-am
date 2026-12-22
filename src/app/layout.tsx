@@ -21,19 +21,19 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "8AM NEWS — The World, Through Student Journalism",
-    template: "%s | 8AM NEWS",
+    default: "STNN reports — The World, Through Student Journalism",
+    template: "%s | STNN reports",
   },
   description: "A professional, bilingual student-powered digital newspaper.",
   openGraph: {
     type: "website",
-    siteName: "8AM NEWS",
-    title: "8AM NEWS — The World, Through Student Journalism",
+    siteName: "STNN reports",
+    title: "STNN reports — The World, Through Student Journalism",
     description: "A professional, bilingual student-powered digital newspaper.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "8AM NEWS — The World, Through Student Journalism",
+    title: "STNN reports — The World, Through Student Journalism",
     description: "A professional, bilingual student-powered digital newspaper.",
   },
 };
