@@ -23,7 +23,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       url: `${SITE_URL}/${locale}/policies/${slug}`,
-      title: `${title} | 8AM NEWS`,
+      title: `${title} | STNN reports`,
     },
   };
 }
