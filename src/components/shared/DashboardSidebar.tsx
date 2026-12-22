@@ -144,7 +144,7 @@ export function DashboardSidebar({
       <div className="flex h-14 items-center border-b border-[var(--border-color)] px-5">
         <Link href={`/${locale}/dashboard`} onClick={onNavigate} className="flex items-center gap-2">
           <BrandLogo size="sm" />
-          <span className="bg-[#14232D] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#CFFF04]">
+          <span className="shrink-0 bg-[#212223] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D64000]">
             {t("studio")}
           </span>
         </Link>
