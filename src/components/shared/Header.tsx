@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -12,6 +11,7 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { BrandLogo } from "./BrandLogo";
 import { categoryService } from "@/services/category.service";
 import { pickLocalizedName } from "@/lib/locale";
 import { usePermission } from "@/hooks/usePermission";
@@ -67,17 +67,10 @@ export function Header() {
           </button>
           <Link
             href={`/${locale}`}
-            className="flex shrink-0 items-center dark:bg-white dark:px-1.5 dark:py-0.5"
+            className="flex shrink-0 items-center"
             aria-label="STNN reports"
           >
-            <Image
-              src="/logo.jpg"
-              alt="STNN reports"
-              width={2000}
-              height={666}
-              priority
-              className="h-7 w-auto object-contain sm:h-8"
-            />
+            <BrandLogo size="lg" priority />
           </Link>
         </div>
 
@@ -289,16 +282,10 @@ export function Header() {
                 <Link
                   href={`/${locale}`}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center dark:bg-white dark:px-1.5 dark:py-0.5"
+                  className="flex items-center"
                   aria-label="STNN reports"
                 >
-                  <Image
-                    src="/logo.jpg"
-                    alt="STNN reports"
-                    width={2000}
-                    height={666}
-                    className="h-6 w-auto object-contain"
-                  />
+                  <BrandLogo size="md" />
                 </Link>
                 <button
                   type="button"

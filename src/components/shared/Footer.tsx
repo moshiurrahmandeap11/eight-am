@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
+import { BrandLogo } from "./BrandLogo";
 
 const POLICY_LINKS = [
   { slug: "about", key: "about" },
@@ -24,8 +25,10 @@ export function Footer() {
       <Container className="py-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-editorial text-xl font-black tracking-tight">{brand("name")}</p>
-            <p className="mt-1 text-xs text-zinc-300">{brand("tagline")}</p>
+            <Link href={`/${locale}`} aria-label="STNN reports" className="inline-block">
+              <BrandLogo size="md" onDarkBg />
+            </Link>
+            <p className="mt-2 text-xs text-zinc-300">{brand("tagline")}</p>
           </div>
           <nav aria-label="Footer policies" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-300">
             {POLICY_LINKS.map((item) => (
