@@ -20,7 +20,7 @@ export async function generateMetadata({
 
   const bio =
     (locale === "ru" ? payload.author.profile?.bioRu : payload.author.profile?.bioEn) ||
-    `${payload.author.displayName} — contributor portfolio at 8AM NEWS.`;
+    `${payload.author.displayName} — contributor portfolio at STNN reports.`;
 
   return {
     title: payload.author.displayName,
@@ -29,7 +29,7 @@ export async function generateMetadata({
     openGraph: {
       type: "profile",
       url: `${SITE_URL}/${locale}/author/${id}`,
-      title: `${payload.author.displayName} | 8AM NEWS`,
+      title: `${payload.author.displayName} | STNN reports`,
       description: bio,
       ...(payload.author.profile?.portraitUrl
         ? { images: [{ url: payload.author.profile.portraitUrl }] }
