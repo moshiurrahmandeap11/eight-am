@@ -470,7 +470,7 @@ export default function ProfilePage() {
       >
         <div className="space-y-4">
           <p className="text-sm text-[var(--text-secondary)]">
-            Are you sure you want to close your 8AM NEWS account? All active sessions will be revoked immediately.
+            Are you sure you want to close your STNN reports account? All active sessions will be revoked immediately.
           </p>
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="outline" onClick={() => setCloseModalOpen(false)}>
