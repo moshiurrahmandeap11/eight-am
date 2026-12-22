@@ -41,6 +41,13 @@ export const categoryService = {
     return data.data;
   },
 
+  reorder: async (items: { id: string; displayOrder: number }[]) => {
+    const { data } = await axiosInstance.patch<ApiResponse<Category[]>>("/categories/reorder", {
+      items,
+    });
+    return data.data;
+  },
+
   listTags: async (activeOnly = false) => {
     const { data } = await axiosInstance.get<ApiResponse<Tag[]>>("/tags", {
       params: { ...(activeOnly ? { activeOnly: true } : {}) },

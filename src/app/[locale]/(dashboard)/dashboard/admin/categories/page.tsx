@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { Edit3, Trash2 } from "lucide-react";
+import { Edit3, GripVertical, Trash2 } from "lucide-react";
 import { categoryService } from "@/services/category.service";
 import { getApiErrorMessage } from "@/lib/axios";
 import { Category, Tag } from "@/types";
@@ -24,7 +24,13 @@ const toSlug = (text: string) =>
     .replace(/^-|-$/g, "");
 
 export default function CategoriesAdminPage() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("CATEGORIES");
+  const [orderedCategories, setOrderedCategories] = useState<Category[]>([]);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [hasOrderChanges, setHasOrderChanges] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   // Category create form
   const [slug, setSlug] = useState("");
@@ -55,6 +61,50 @@ export default function CategoriesAdminPage() {
     queryKey: ["categories", "admin"],
     queryFn: () => categoryService.listAdmin(),
   });
+
+  useEffect(() => {
+    setOrderedCategories([...categories].sort((a, b) => a.displayOrder - b.displayOrder));
+    setHasOrderChanges(false);
+  }, [categories]);
+
+  const handleDropCategory = (targetId: string) => {
+    if (!draggedId || draggedId === targetId) {
+      setDraggedId(null);
+      setDragOverId(null);
+      return;
+    }
+    setOrderedCategories((prev) => {
+      const fromIndex = prev.findIndex((c) => c.id === draggedId);
+      const toIndex = prev.findIndex((c) => c.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next.map((item, idx) => ({ ...item, displayOrder: idx + 1 }));
+    });
+    setHasOrderChanges(true);
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  const handleSaveOrder = async () => {
+    setSavingOrder(true);
+    try {
+      const items = orderedCategories.map((c, idx) => ({
+        id: c.id,
+        displayOrder: idx + 1,
+      }));
+      await categoryService.reorder(items);
+      toast.success("Category order saved");
+      setHasOrderChanges(false);
+      await refetchCategories();
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setSavingOrder(false);
+    }
+  };
 
   const { data: tags = [], refetch: refetchTags } = useQuery({
     queryKey: ["tags", "admin"],
@@ -252,20 +302,85 @@ export default function CategoriesAdminPage() {
             <Button type="submit">Add Category</Button>
           </form>
 
-          <div className="divide-y divide-[var(--border-color)]">
-            {categories.map((c) => (
-              <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{c.nameEn}</span>
-                    <span className="text-sm text-[var(--text-secondary)]">/ {c.nameRu}</span>
-                    <Badge variant={c.isActive ? "lime" : "outline"}>
-                      {c.isActive ? "Active" : "Inactive"}
-                    </Badge>
-                    <Badge variant="outline">Order: {c.displayOrder}</Badge>
-                    {c.parentId ? <Badge variant="navy">Subcategory</Badge> : null}
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-2.5">
+            <p className="text-xs text-[var(--text-secondary)]">
+              Drag categories using the left handle to arrange their display order.
+            </p>
+            <div className="flex items-center gap-2">
+              {hasOrderChanges ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setOrderedCategories(
+                      [...categories].sort((a, b) => a.displayOrder - b.displayOrder)
+                    );
+                    setHasOrderChanges(false);
+                  }}
+                >
+                  Reset
+                </Button>
+              ) : null}
+              <Button
+                size="sm"
+                variant={hasOrderChanges ? "accent" : "outline"}
+                disabled={!hasOrderChanges}
+                isLoading={savingOrder}
+                onClick={handleSaveOrder}
+              >
+                Save Order
+              </Button>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)]">
+            {orderedCategories.map((c) => (
+              <div
+                key={c.id}
+                draggable
+                onDragStart={() => setDraggedId(c.id)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (dragOverId !== c.id) setDragOverId(c.id);
+                }}
+                onDragLeave={() => {
+                  if (dragOverId === c.id) setDragOverId(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleDropCategory(c.id);
+                }}
+                onDragEnd={() => {
+                  setDraggedId(null);
+                  setDragOverId(null);
+                }}
+                className={`flex flex-wrap items-center justify-between gap-3 px-3 py-3 transition-colors ${
+                  draggedId === c.id ? "opacity-50 bg-[var(--bg-secondary)]" : ""
+                } ${
+                  dragOverId === c.id && draggedId !== c.id
+                    ? "border-t-2 border-t-[#14232D] bg-[var(--bg-secondary)] dark:border-t-[#CFFF04]"
+                    : ""
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    title="Drag to reorder"
+                    className="cursor-grab active:cursor-grabbing p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold">{c.nameEn}</span>
+                      <span className="text-sm text-[var(--text-secondary)]">/ {c.nameRu}</span>
+                      <Badge variant={c.isActive ? "lime" : "outline"}>
+                        {c.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                      <Badge variant="outline">Order: {c.displayOrder}</Badge>
+                      {c.parentId ? <Badge variant="navy">Subcategory</Badge> : null}
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">slug: {c.slug}</p>
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)]">slug: {c.slug}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => openEditCategory(c)}>
