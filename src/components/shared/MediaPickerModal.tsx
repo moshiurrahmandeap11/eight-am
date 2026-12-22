@@ -89,7 +89,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect }: MediaPickerModal
               >
                 <Image src={item.url} alt={item.altTextEn || "Media"} fill className="object-cover" />
                 <div className="absolute inset-x-0 bottom-0 bg-black/70 px-1.5 py-1 text-[10px] text-white truncate">
-                  {item.creatorName || "8AM NEWS"}
+                  {item.creatorName || "STNN reports"}
                 </div>
               </button>
             ))
