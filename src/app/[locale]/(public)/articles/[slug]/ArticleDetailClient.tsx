@@ -195,7 +195,7 @@ export function ArticleDetailClient() {
         {/* Breadcrumb & Category */}
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
           <Link href={`/${locale}`} className="hover:underline">
-            8AM NEWS
+            STNN reports
           </Link>
           <span>/</span>
           {article.category ? (
