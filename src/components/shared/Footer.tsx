@@ -42,8 +42,21 @@ export function Footer() {
             ))}
           </nav>
         </div>
-        <div className="mt-8 border-t border-white/15 pt-6 text-xs text-zinc-400">
-          © {new Date().getFullYear()} {t("copyright")}
+        <div className="mt-8 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} {t("copyright")}
+          </span>
+          <span>
+            Crafted by{" "}
+            <a
+              href="https://moshiur.pro"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-300 underline decoration-white/25 underline-offset-4 hover:text-[#CFFF04] transition-colors"
+            >
+              Moshiur
+            </a>
+          </span>
         </div>
       </Container>
     </footer>
